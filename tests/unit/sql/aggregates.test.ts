@@ -7,6 +7,7 @@ import {
   arraySlice,
   col,
   cube,
+  filter,
   fn,
   grouping,
   groupingSets,
@@ -88,6 +89,16 @@ describe('ordered aggregates', () => {
     const bit = grouping('region');
     expectTypeOf<ExpressionResult<typeof bit>>().toEqualTypeOf<number>();
     expect(bit.name).toBe('GROUPING');
+  });
+});
+
+describe('filtered ordered aggregates', () => {
+  it('renders FILTER after the call, inside a slice, and keeps the result type', () => {
+    const ids = filter(arrayAgg<number>('id', { orderBy: ['id'] }), { region: 'eu' });
+    expect(selected(arraySlice(ids, 1, 2))).toBe(
+      `(array_agg("Sale"."id" ORDER BY "Sale"."id") FILTER (WHERE "Sale"."region" = 'eu'))[1:2]`,
+    );
+    expectTypeOf<ExpressionResult<typeof ids>>().toEqualTypeOf<number[] | null>();
   });
 });
 

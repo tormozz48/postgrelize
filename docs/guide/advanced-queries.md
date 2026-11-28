@@ -54,6 +54,8 @@ The condition is an ordinary `where`: attribute names resolve to the queried mod
 
 <<< @/examples/aggregates.ts#ordered{ts}
 
+`filter()` accepts these expressions too (`filter(arrayAgg('id'), where)`), and a filtered one keeps its value type and can be sliced.
+
 Finders do not derive row types from `attributes` (as in v6). Each expression carries the type of its value, read with `ExpressionResult<typeof expr>`; the element type is the one you declare (`arrayAgg<number>`) and is not checked against the database. The driver returns `bigint` and `numeric` array elements as strings, and arrays of enum types as one string.
 
 ## `ROLLUP`, `CUBE` and `GROUPING SETS` <Ext />

@@ -7,6 +7,7 @@ import {
   arraySlice,
   col,
   cube,
+  filter,
   fn,
   grouping,
   groupingSets,
@@ -76,6 +77,23 @@ describe('ordered aggregates', () => {
       expect(rows).toEqual([
         { region: 'eu', latest: [2, 3, 1], products: 'a, b, c', amounts: [8, 4, 2, 1] },
         { region: 'us', latest: [5], products: 'b', amounts: [16] },
+      ]);
+    }));
+
+  it('filters the rows of an ordered aggregate', () =>
+    withData(async ({ Sale }) => {
+      const products = filter(stringAgg('product', ',', { orderBy: ['id'] }), {
+        amount: { [Op.gt]: 1 },
+      });
+      const rows = await Sale.findAll({
+        attributes: ['region', [products, 'products']],
+        group: ['region'],
+        order: ['region'],
+        raw: true,
+      });
+      expect(rows).toEqual([
+        { region: 'eu', products: 'b,a,c' },
+        { region: 'us', products: 'b' },
       ]);
     }));
 

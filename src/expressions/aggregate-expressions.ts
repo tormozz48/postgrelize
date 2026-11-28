@@ -26,8 +26,8 @@ export type AggregateCallOptions = Readonly<{
 }>;
 
 /**
- * Value type carried by {@link Aggregate} and {@link ArraySlice}: what the selected column holds.
- * `never` for other expressions. PostgreSQL extension.
+ * Value type carried by {@link Aggregate}, {@link ArraySlice} and a {@link filter} of them: what the
+ * selected column holds. `unknown` for other expressions. PostgreSQL extension.
  *
  * @postgrelize
  * @example
