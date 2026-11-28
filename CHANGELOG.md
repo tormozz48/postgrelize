@@ -41,6 +41,8 @@ Entries link the pull request and, for roadmap work, the stage name and the ADR 
 ### Added
 
 - Ordered aggregates `arrayAgg`, `stringAgg`, `jsonbAgg` (`distinct`, `orderBy`), `arraySlice`, and `rollup`, `cube`, `groupingSets`, `grouping` for finders and `Model.subquery`, with `ExpressionResult` for the value types; PostgreSQL extensions. [ADR-039](https://github.com/tormozz48/postgrelize/blob/main/.10x/adrs/039-aggregate-and-grouping-expressions.md). ([#352](https://github.com/tormozz48/postgrelize/pull/352))
+- The v6 `findAll` option `groupedLimit` (it was ignored and returned every row): at most `limit` rows for each of `values`. Differential test in `tests/compat/grouped-limit.test.ts`. ([#343](https://github.com/tormozz48/postgrelize/pull/343))
+- `DataTypes.ABSTRACT` (also `ABSTRACT` and `Sequelize.ABSTRACT`) exists, so `instanceof DataTypes.ABSTRACT` no longer throws. Differential test in `tests/compat/datatypes-abstract.test.ts`. ([#345](https://github.com/tormozz48/postgrelize/pull/345))
 
 ## [1.10.5] - 2026-11-28
 
