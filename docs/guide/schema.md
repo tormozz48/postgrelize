@@ -50,6 +50,8 @@ Available methods:
 - extensions, sequences, views, row-level security, functions and triggers: `createExtension`, `createSequence`, `nextval`, `createView`, `createMaterializedView`, `refreshMaterializedView`, `createFunction`, `createTrigger`, `createPolicy` and their drop / alter / rename counterparts (see [Schema objects](/guide/schema-objects))
 - data: `bulkInsert`, `bulkUpdate`, `bulkDelete`
 
+`sequelize.truncate(options)` empties the tables of all defined models, as in v6.
+
 All methods take a `transaction` option, so a migration can run in one transaction. Table names may be strings or `{ tableName, schema }` objects.
 
 ## Differences from Sequelize v6

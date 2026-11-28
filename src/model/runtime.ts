@@ -50,9 +50,8 @@ export type QueryOptionsBase = {
   useMaster?: boolean;
   /**
    * Values of `?` (array) or `:name` (object) placeholders written in raw SQL inside the options
-   * (`where: literal('"a" = :a')`, `attributes: [[literal(...), 'x']]`), as in Sequelize v6. Every
-   * value is sent as a bound parameter, never concatenated into the SQL text; arrays expand to a
-   * comma separated list of parameters.
+   * (`where: literal('"a" = :a')`, `attributes: [[literal(...), 'x']]`), as in Sequelize v6. Values are
+   * written into the SQL text as escaped literals; arrays expand to a comma separated list.
    */
   replacements?: Replacements;
 };

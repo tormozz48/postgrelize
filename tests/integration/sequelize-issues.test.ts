@@ -476,6 +476,21 @@ describe('Sequelize issues fixed in postgrelize', () => {
       expect(other).toEqual([]);
     }));
 
+  it('describeTable, showAllTables and tableExists default to current_schema()', () =>
+    withSchema(async ({ schema }) => {
+      const sequelize = connect(schema);
+      await sequelize.query('CREATE TABLE only_here (id INTEGER PRIMARY KEY)');
+      const queryInterface = sequelize.getQueryInterface();
+      expect(Object.keys(await queryInterface.describeTable('only_here'))).toEqual(['id']);
+      expect(await queryInterface.showAllTables()).toEqual(['only_here']);
+      expect(await queryInterface.tableExists('only_here')).toBe(true);
+    }));
+
+  it('quoteIdentifier doubles an embedded quote', () => {
+    const sequelize = connect('public');
+    expect(sequelize.getQueryInterface().quoteIdentifier('a"b')).toBe('"a""b"');
+  });
+
   it('findCreateFind inside a transaction returns the row that won a race and keeps the transaction usable', () =>
     withSchema(async ({ schema }) => {
       const sequelize = connect(schema);

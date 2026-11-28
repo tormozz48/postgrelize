@@ -98,6 +98,8 @@ await Note.destroy({ where: { text: 'misc' } }); // soft delete, the row stays w
 const withDeleted = await Note.findAll({ paranoid: false });
 ```
 
+`filter(aggregate, where)` writes `aggregate FILTER (WHERE …)` in `attributes`, `having`, `order` and `over()` (PostgreSQL extension). The v6 `groupedLimit` finder option returns at most `limit` rows for each of `values`.
+
 ## Raw queries
 
 ```ts
