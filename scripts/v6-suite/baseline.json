@@ -86,14 +86,6 @@
       "area": "connection",
       "note": "Test uses connectionManager internals (_clearDynamicOIDs, validate, _connect stubs, pool.read/write, getConnection hacks, queryGenerator)."
     },
-    "C-datatypes-abstract": {
-      "cause": "bug",
-      "area": "datatypes",
-      "note": "DataTypes.ABSTRACT export missing (typed in v6), so `instanceof DataTypes.ABSTRACT` throws.",
-      "risk": "cosmetic",
-      "repro": "typeof DataTypes.ABSTRACT // undefined",
-      "test": "should be able to override options on the default attributes"
-    },
     "C-datatypes-dialect-deep-import": {
       "cause": "harness",
       "area": "datatypes",
@@ -210,14 +202,6 @@
       "area": "harness",
       "note": "sequelize@6 itself gives the same stack header on current Node (no trailing colon for an empty message).",
       "test": "errors should maintain stack trace without message"
-    },
-    "D-grouped-limit-option": {
-      "cause": "bug",
-      "area": "grouped",
-      "note": "The undocumented v6 findAll option groupedLimit is not supported and is ignored; these tests were not reached before.",
-      "test": "[POSTGRES] Model findAll groupedLimit on: belongsToMany maps attributes from a grouped limit to models",
-      "risk": "wrong-result",
-      "repro": "await User.findAll({ groupedLimit: { limit: 3, on: User.Projects, values: [1, 2] } }) // option ignored"
     },
     "D-harness-datatype-internals": {
       "cause": "harness",
@@ -1666,16 +1650,12 @@
       "failing": [
         "\"after each\" hook for \"correctly handles multiple transactions\"",
         "[POSTGRES] Sequelize constructor should set operators aliases on dialect queryGenerator",
-        "[POSTGRES] Sequelize define table should be able to override options on the default attributes",
-        "[POSTGRES] Sequelize define table should be able to override options on the default attributes",
-        "[POSTGRES] Sequelize define table should be able to override options on the default attributes",
         "[POSTGRES] Sequelize define transaction correctly handles multiple transactions",
         "[POSTGRES] Sequelize validate is an alias for .authenticate()"
       ],
       "causes": {
         "\"after each\" hook for \"correctly handles multiple transactions\"": "C-sequelize-internals",
         "[POSTGRES] Sequelize constructor should set operators aliases on dialect queryGenerator": "C-sequelize-internals",
-        "[POSTGRES] Sequelize define table should be able to override options on the default attributes": "C-datatypes-abstract",
         "[POSTGRES] Sequelize define transaction correctly handles multiple transactions": "C-sequelize-internals",
         "[POSTGRES] Sequelize validate is an alias for .authenticate()": "C-validate-alias-identity"
       }
@@ -1762,22 +1742,6 @@
       "failing": ["errors should maintain stack trace without message"],
       "causes": {
         "errors should maintain stack trace without message": "D-harness-stack-header"
-      }
-    },
-    "test/integration/model/findAll/groupedLimit.test.js": {
-      "failing": [
-        "[POSTGRES] Model findAll groupedLimit on: belongsToMany [Flaky] works with computed order",
-        "[POSTGRES] Model findAll groupedLimit on: belongsToMany maps attributes from a grouped limit to models",
-        "[POSTGRES] Model findAll groupedLimit on: belongsToMany maps attributes from a grouped limit to models with include",
-        "[POSTGRES] Model findAll groupedLimit on: belongsToMany works with multiple orders",
-        "[POSTGRES] Model findAll groupedLimit on: belongsToMany works with paranoid junction models"
-      ],
-      "causes": {
-        "[POSTGRES] Model findAll groupedLimit on: belongsToMany maps attributes from a grouped limit to models": "D-grouped-limit-option",
-        "[POSTGRES] Model findAll groupedLimit on: belongsToMany maps attributes from a grouped limit to models with include": "D-grouped-limit-option",
-        "[POSTGRES] Model findAll groupedLimit on: belongsToMany [Flaky] works with computed order": "D-grouped-limit-option",
-        "[POSTGRES] Model findAll groupedLimit on: belongsToMany works with multiple orders": "D-grouped-limit-option",
-        "[POSTGRES] Model findAll groupedLimit on: belongsToMany works with paranoid junction models": "D-grouped-limit-option"
       }
     },
     "test/integration/model/findOne.test.js": {
