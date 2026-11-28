@@ -2,7 +2,9 @@ import type {
   BetweenNode,
   BinaryNode,
   ExprNode,
+  FilterNode,
   FnNode,
+  GroupingNode,
   LogicalNode,
   OrderNode,
   OverNode,
@@ -147,15 +149,32 @@ export class ExpressionCompiler extends ChunkBuilder {
       case 'alias':
         return [...this.expression(node.expr), ` AS ${this.quote(node.alias)}`];
       case 'over':
+      case 'filter':
+      case 'slice':
+      case 'grouping':
+        return this.#aggregateClause(node);
+      case 'values':
+        return ['VALUES ', ...this.rows(node.rows)];
+      default:
+        return this.unexpected(node);
+    }
+  }
+
+  #aggregateClause(node: OverNode | FilterNode | SliceNode | GroupingNode): Chunks {
+    switch (node.kind) {
+      case 'over':
         return this.#over(node);
       case 'slice':
         return this.#slice(node);
       case 'grouping':
         return [`${node.type} (`, ...this.exprList(node.items), ')'];
-      case 'values':
-        return ['VALUES ', ...this.rows(node.rows)];
       default:
-        return this.unexpected(node);
+        return [
+          ...this.expression(node.expr),
+          ' FILTER (WHERE ',
+          ...this.expression(node.where),
+          ')',
+        ];
     }
   }
 

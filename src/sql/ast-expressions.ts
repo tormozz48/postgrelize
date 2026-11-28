@@ -40,6 +40,7 @@ export type OverNode = Readonly<{
   partitionBy: readonly ExprNode[];
   orderBy: readonly OrderNode[];
 }>;
+export type FilterNode = Readonly<{ kind: 'filter'; expr: ExprNode; where: ExprNode }>;
 export type ValuesNode = Readonly<{ kind: 'values'; rows: readonly (readonly ExprNode[])[] }>;
 
 export type ExprNode =
@@ -61,7 +62,8 @@ export type ExprNode =
   | ValuesNode
   | OverNode
   | SliceNode
-  | GroupingNode;
+  | GroupingNode
+  | FilterNode;
 
 export type OrderNode = Readonly<{
   expr: ExprNode;

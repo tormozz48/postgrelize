@@ -21,5 +21,5 @@
 | Bind the separator | Differs from the hand-written SQL; two bound copies of one expression do not match in `GROUP BY` / `DISTINCT` |
 
 ## Consequences
-- `FILTER (WHERE …)` and `WITHIN GROUP` stay `literal()`.
+- `WITHIN GROUP` stays `literal()`; `FILTER (WHERE …)` has its own `filter()` expression.
 - Element types are declared by the caller, not checked against the database.

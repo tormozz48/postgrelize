@@ -41,6 +41,12 @@ Entries link the pull request and, for roadmap work, the stage name and the ADR 
 ### Added
 
 - Ordered aggregates `arrayAgg`, `stringAgg`, `jsonbAgg` (`distinct`, `orderBy`), `arraySlice`, and `rollup`, `cube`, `groupingSets`, `grouping` for finders and `Model.subquery`, with `ExpressionResult` for the value types; PostgreSQL extensions. [ADR-039](https://github.com/tormozz48/postgrelize/blob/main/.10x/adrs/039-aggregate-and-grouping-expressions.md). ([#352](https://github.com/tormozz48/postgrelize/pull/352))
+
+## [1.11.0] - 2026-11-28
+
+### Added
+
+- `filter(aggregate, where)` writes the aggregate `FILTER (WHERE …)` clause in `attributes`, `having`, `order` and `where(...)`, also inside `over()`. ([#351](https://github.com/tormozz48/postgrelize/pull/351))
 - The v6 `findAll` option `groupedLimit` (it was ignored and returned every row): at most `limit` rows for each of `values`. Differential test in `tests/compat/grouped-limit.test.ts`. ([#343](https://github.com/tormozz48/postgrelize/pull/343))
 - `DataTypes.ABSTRACT` (also `ABSTRACT` and `Sequelize.ABSTRACT`) exists, so `instanceof DataTypes.ABSTRACT` no longer throws. Differential test in `tests/compat/datatypes-abstract.test.ts`. ([#345](https://github.com/tormozz48/postgrelize/pull/345))
 
@@ -727,7 +733,8 @@ First release: a PostgreSQL-only, Sequelize v6 drop-in ORM written in TypeScript
 - Associations and eager loading with `include` (M4, ADR-009). [#5](https://github.com/tormozz48/postgrelize/pull/5)
 - `QueryInterface`, `sync` / `drop` and constraints (M5, ADR-010). [#6](https://github.com/tormozz48/postgrelize/pull/6)
 
-[Unreleased]: https://github.com/tormozz48/postgrelize/compare/v1.10.5...HEAD
+[Unreleased]: https://github.com/tormozz48/postgrelize/compare/v1.11.0...HEAD
+[1.11.0]: https://github.com/tormozz48/postgrelize/compare/v1.10.5...v1.11.0
 [1.10.5]: https://github.com/tormozz48/postgrelize/compare/v1.10.4...v1.10.5
 [1.10.4]: https://github.com/tormozz48/postgrelize/compare/v1.10.3...v1.10.4
 [1.10.3]: https://github.com/tormozz48/postgrelize/compare/v1.10.2...v1.10.3
