@@ -40,9 +40,20 @@ Entries link the pull request and, for roadmap work, the stage name and the ADR 
 
 ### Added
 
+- `transaction.advisoryLock(key1, key2)` and `tryAdvisoryLock(key1, key2)` take the `int4` pair lock without hashing; `{ session: true }` takes a session-level lock, released by `advisoryUnlock` or when the outermost transaction ends. One-key locks are unchanged. ADR-041. ([#355](https://github.com/tormozz48/postgrelize/pull/355))
+- `lock.of` accepts table aliases and lists (`FOR UPDATE OF "Doc", "lines->notes"`), and `lock.skipOrderGuard` marks a lock for application lock-ordering hooks. ADR-041. ([#355](https://github.com/tormozz48/postgrelize/pull/355))
+
+## [1.13.0] - 2026-11-28
+
+### Added
+
 - Ordered aggregates `arrayAgg`, `stringAgg`, `jsonbAgg` (`distinct`, `orderBy`), `arraySlice`, and `rollup`, `cube`, `groupingSets`, `grouping` for finders and `Model.subquery`, with `ExpressionResult` for the value types; `filter()` accepts the ordered aggregates; PostgreSQL extensions. [ADR-039](https://github.com/tormozz48/postgrelize/blob/main/.10x/adrs/039-aggregate-and-grouping-expressions.md). ([#352](https://github.com/tormozz48/postgrelize/pull/352))
-- `transaction.advisoryLock(key1, key2)` and `tryAdvisoryLock(key1, key2)` take the `int4` pair lock without hashing; `{ session: true }` takes a session-level lock, released by `advisoryUnlock` or when the outermost transaction ends. One-key locks are unchanged. ADR-040. ([#355](https://github.com/tormozz48/postgrelize/pull/355))
-- `lock.of` accepts table aliases and lists (`FOR UPDATE OF "Doc", "lines->notes"`), and `lock.skipOrderGuard` marks a lock for application lock-ordering hooks. ADR-040. ([#355](https://github.com/tormozz48/postgrelize/pull/355))
+- `caseWhen().when(condition, value).else(value)`: `CASE` expressions for `attributes`, `where`, `order`, `group` and `having`. PostgreSQL extension, ADR-040. ([#353](https://github.com/tormozz48/postgrelize/pull/353))
+- `selectDistinct: true` on finders and `Model.subquery`: `SELECT DISTINCT`. The v6 `distinct` option of `count` is unchanged. ADR-040. ([#353](https://github.com/tormozz48/postgrelize/pull/353))
+
+### Fixed
+
+- `{ [Op.any]: col('tags') }` compares with the array column, like v6; the expression was bound as a value and the query failed. Differential test in `tests/compat/where-any-column.test.ts`. ([#353](https://github.com/tormozz48/postgrelize/pull/353))
 
 ## [1.12.0] - 2026-11-28
 
@@ -742,7 +753,8 @@ First release: a PostgreSQL-only, Sequelize v6 drop-in ORM written in TypeScript
 - Associations and eager loading with `include` (M4, ADR-009). [#5](https://github.com/tormozz48/postgrelize/pull/5)
 - `QueryInterface`, `sync` / `drop` and constraints (M5, ADR-010). [#6](https://github.com/tormozz48/postgrelize/pull/6)
 
-[Unreleased]: https://github.com/tormozz48/postgrelize/compare/v1.12.0...HEAD
+[Unreleased]: https://github.com/tormozz48/postgrelize/compare/v1.13.0...HEAD
+[1.13.0]: https://github.com/tormozz48/postgrelize/compare/v1.12.0...v1.13.0
 [1.12.0]: https://github.com/tormozz48/postgrelize/compare/v1.11.0...v1.12.0
 [1.11.0]: https://github.com/tormozz48/postgrelize/compare/v1.10.5...v1.11.0
 [1.10.5]: https://github.com/tormozz48/postgrelize/compare/v1.10.4...v1.10.5

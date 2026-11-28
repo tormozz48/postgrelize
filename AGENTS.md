@@ -254,7 +254,8 @@ Everything lives in `.10x/`:
 | [037](.10x/adrs/037-inlined-finder-replacements.md)              | Inline finder `replacements` as escaped literals              | Accepted (extends 036)                                |
 | [038](.10x/adrs/038-inlined-fn-string-arguments.md)              | Inline `fn()` string arguments and `Op.is` values as literals | Accepted (extends 036, 037)                           |
 | [039](.10x/adrs/039-aggregate-and-grouping-expressions.md)       | Aggregate, slice and grouping expressions                     | Accepted (extends 038)                                |
-| [040](.10x/adrs/040-advisory-pair-locks-and-row-lock-targets.md) | Two-key and session advisory locks, `lock.of` aliases         | Accepted                                              |
+| [040](.10x/adrs/040-case-helper-select-distinct.md)              | `caseWhen()` helper and `selectDistinct` option               | Accepted                                              |
+| [041](.10x/adrs/041-advisory-pair-locks-and-row-lock-targets.md) | Two-key and session advisory locks, `lock.of` aliases         | Accepted                                              |
 
 ## Git, PRs and releases
 

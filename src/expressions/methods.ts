@@ -7,6 +7,7 @@ import { Over, Tuple } from './row-expressions.ts';
 import type { WhereOptions } from '../model/where-options.ts';
 
 export { Cast, Col, Filter, Fn } from './call-expressions.ts';
+export { Case, caseWhen, type CaseBranch, type CaseElse } from './case-expression.ts';
 export { Excluded, Json, Where } from './condition-expressions.ts';
 export { SqlExpression, type SqlExpressionVisitor } from './expression.ts';
 export { Exists, Subquery, WriteStatement, type SetOperationOptions } from './query-expressions.ts';

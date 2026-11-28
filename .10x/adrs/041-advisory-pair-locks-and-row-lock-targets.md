@@ -1,4 +1,4 @@
-# ADR-040: Two-key and session advisory locks, row-lock table aliases
+# ADR-041: Two-key and session advisory locks, row-lock table aliases
 
 **Status:** Accepted
 **Date:** 2026-11-28
