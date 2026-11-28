@@ -3,8 +3,9 @@ import type { HooksOption } from '../hooks/hooks.ts';
 import type { RetryOptions } from './retry.ts';
 
 /**
- * Function receiving executed SQL. The text has the values inlined as literals, like in Sequelize v6,
- * so it can be run as it is; the statement sent to PostgreSQL keeps its bound parameters.
+ * Function receiving executed SQL, like in Sequelize v6. Finders and deletes have the values inlined as
+ * literals, so the text can be run as it is; row writes and queries with `bind` show their placeholders
+ * (`logQueryParameters` appends the values). The statement sent to PostgreSQL keeps its bound parameters.
  *
  * With `benchmark: true` the second argument is the duration in ms; otherwise it is an object
  * `{ bind, parameterizedSql }` (v6 passes its query options there, whose typings declare the parameter
@@ -64,7 +65,7 @@ export type ModelDefaults = Readonly<{
   schema?: string;
   /** Soft-delete rows (`deletedAt`) instead of deleting them. */
   paranoid?: boolean;
-  /** Hooks added to every model. */
+  /** Hooks added to every model; a model hook of the same name replaces the one given here. */
   hooks?: HooksOption;
 }>;
 
@@ -204,7 +205,7 @@ export type SequelizeOptions = Readonly<{
    */
   retry?: RetryOptions;
   /**
-   * Minimum IN-list length compiled to `= ANY($n)`. Default 100. PostgreSQL extension.
+   * IN lists longer than this compile to `= ANY($n)`. Default 100. PostgreSQL extension.
    * @postgrelize
    */
   inAsAnyThreshold?: number;

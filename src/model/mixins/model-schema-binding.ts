@@ -14,9 +14,9 @@ export const ModelSchemaBinding = <TBase extends ModelConstructor>(Base: TBase) 
     /**
      * Returns a model class whose queries target a PostgreSQL schema, like Sequelize v6.
      *
-     * The copy has the attributes, hooks, scopes and associations of this model as they are at
-     * the time of the call and keeps the scope selection of this class. Changes made to the
-     * original afterwards are not seen by the copy.
+     * The copy has the attributes, hooks, scopes and associations of this model and keeps the scope
+     * selection of this class. As in v6, associations declared on the original afterwards (with their
+     * foreign keys) reach the copy.
      *
      * @param this - The model class being bound.
      * @param schema - Schema name.

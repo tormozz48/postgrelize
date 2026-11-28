@@ -22,6 +22,11 @@ import {
   AllowNull,
   Column,
   DataTypes,
+  arrayAgg,
+  arraySlice,
+  grouping,
+  groupingSets,
+  stringAgg,
   DatabaseError,
   ForeignKey,
   HasMany,
@@ -120,7 +125,7 @@ class Player extends Model {
 sequelize.addModels([Team, Player]);
 ```
 
-Common model options: `tableName`, `freezeTableName`, `schema`, `timestamps` (default `true`: `createdAt`/`updatedAt`), `paranoid` (soft delete with `deletedAt`), `underscored`, `version` (optimistic locking, `OptimisticLockError`), `indexes`, `hooks`, `scopes`, `defaultScope`, `validate`. Data types: `DataTypes.INTEGER`, `BIGINT` (returned as string), `DECIMAL` (string), `TEXT`, `STRING(n)`, `BOOLEAN`, `DATE` (timestamptz), `UUID`, `JSONB`, `ARRAY(type)`, `ENUM(...)`, range types, `GEOMETRY` for DDL.
+Common model options: `tableName`, `freezeTableName`, `schema`, `timestamps` (default `true`: `createdAt`/`updatedAt`), `paranoid` (soft delete with `deletedAt`), `underscored`, `version` (optimistic locking, `OptimisticLockError`), `indexes`, `hooks`, `scopes`, `defaultScope`, `validate`. Data types: `DataTypes.INTEGER`, `BIGINT` (returned as string), `DECIMAL` (string), `TEXT`, `STRING(n)`, `BOOLEAN`, `DATE` (timestamptz), `UUID`, `JSONB`, `ARRAY(type)`, `ENUM(...)`, range types, `GEOMETRY` / `GEOGRAPHY` (GeoJSON values).
 
 Create tables with `await sequelize.sync()` (tests, prototypes). For production use migrations through `sequelize.getQueryInterface()` (see Schema).
 
@@ -233,7 +238,7 @@ try {
 }
 ```
 
-Pass `{ transaction }` to every query that must take part. Nested `sequelize.transaction({ transaction: outer }, fn)` creates a savepoint. Options: `isolationLevel: Transaction.ISOLATION_LEVELS.REPEATABLE_READ`, `readOnly: true`, `settings: { 'app.user_id': 42 }` (SET LOCAL). Row locks: `lock: true` or `Transaction.LOCK.UPDATE`, `skipLocked`, `noWait`. Hooks after commit: `transaction.afterCommit(fn)`.
+Pass `{ transaction }` to every query that must take part. Nested `sequelize.transaction({ transaction: outer }, fn)` creates a savepoint. Options: `isolationLevel: Transaction.ISOLATION_LEVELS.REPEATABLE_READ`, `readOnly: true`, `settings: { 'app.user_id': 42 }` (SET LOCAL). Row locks: `lock: true` or `Transaction.LOCK.UPDATE`, `skipLocked`, `noWait`, `lock: { level, of: 'alias' | [Model, 'alias'] }`. Hooks after commit: `transaction.afterCommit(fn)`.
 
 CLS (implicit transaction in callbacks, a **process-wide** switch; `AsyncLocalStorage` by default, or pass a `cls-hooked` style namespace as in v6: `Sequelize.useCLS(namespace)` stores the transaction under `namespace.get('transaction')`, and a nested `sequelize.transaction(fn)` then opens its own transaction like v6 instead of a savepoint):
 
@@ -258,7 +263,7 @@ const mixed = await User.create({ email: 'MiXed@Example.com' });
 await mixed.update({ active: false });
 ```
 
-Hook order for `create`: `beforeValidate`, `afterValidate` (or `validationFailed`), `beforeCreate`, `afterCreate`. Updates use `beforeUpdate`/`afterUpdate`; also `beforeSave`/`afterSave`, `beforeDestroy`, `beforeUpsert`, `beforeBulkCreate`, `beforeFind`, `afterFind`. Bulk operations run row hooks only with `individualHooks: true`; `hooks: false` skips hooks for one call. Model lifecycle hooks, `beforeConnect`, `afterConnect` (once per new pooled connection, `(connection, config)`; may run queries on `connection`) and the sync hooks are executed, as are `beforeDefine` / `afterDefine` of a `Sequelize` instance and the static `Sequelize.beforeInit` / `Sequelize.afterInit`; the remaining connection and query hooks are accepted but never called.
+Hook order for `create`: `beforeValidate`, `afterValidate` (or `validationFailed`), `beforeCreate`, `afterCreate`. Updates use `beforeUpdate`/`afterUpdate`; also `beforeSave`/`afterSave`, `beforeDestroy`, `beforeUpsert`, `beforeBulkCreate`, `beforeFind`, `afterFind`. Bulk operations run row hooks only with `individualHooks: true`; `hooks: false` skips hooks for one call. Model lifecycle hooks, `beforeConnect`, `afterConnect` (once per new pooled connection, `(connection, config)`; may run queries on `connection`), `beforePoolAcquire` / `afterPoolAcquire` and the sync hooks are executed, as are `beforeDefine` / `afterDefine` of a `Sequelize` instance and the static `Sequelize.beforeInit` / `Sequelize.afterInit`; the remaining connection and query hooks are accepted but never called.
 
 Validators in attribute definitions work as in v6 (`validate: { isEmail: true, len: [2, 50] }`, custom functions, model-level `validate`). Extra: `validate: { schema: z.email() }` and model option `validationSchema` accept any Standard Schema library (zod, valibot, arktype).
 
@@ -292,7 +297,26 @@ Example: `docs/examples/merge-returning.ts` in the repository (`Stock.merge({ so
 
 ## Subqueries, CTEs, windows
 
-`Model.subquery(findOptions)` builds an embeddable SELECT (use in `Op.in`, attributes, `exists()`). `with: { name: { query, recursive?, materialized? } }` adds CTEs to finders/`count`; `source: 'cte'` reads from one. Window functions through `over(...)`; `distinctOn`. Recursive CTE example: `docs/examples/advanced-queries.ts` (region `recursive-cte`) in the repository.
+`Model.subquery(findOptions)` builds an embeddable SELECT (use in `Op.in`, attributes, `exists()`). `with: { name: { query, recursive?, materialized? } }` adds CTEs to finders/`count`; `source: 'cte'` reads from one. Window functions through `over(...)`; aggregate `FILTER (WHERE ...)` through `filter(fn('count', col('*')), { published: true })` in `attributes` / `having` / `order` (condition is a normal `where`; `col('*')`, not the string `'*'`; `COUNT(DISTINCT x)` is `fn('count', fn('distinct', col('x')))`; bigint results are strings; wraps in `over()`); `distinctOn`. Recursive CTE example: `docs/examples/advanced-queries.ts` (region `recursive-cte`) in the repository.
+
+Ordered aggregates `arrayAgg` / `stringAgg` / `jsonbAgg` (`{ distinct, orderBy }`), `arraySlice(expr, from, to)`, and `rollup` / `cube` / `groupingSets` in `group` with `grouping()`; they work in finders and `Model.subquery`. Strings are attribute names. Value types: `ExpressionResult<typeof expr>`. Do not use `literal()` for these.
+
+```ts
+// (array_agg("User"."id" ORDER BY "User"."email" DESC))[1:3]
+const ids = arraySlice(arrayAgg<number>('id', { orderBy: [['email', 'DESC']] }), 1, 3);
+const emails = stringAgg('email', ', ', { orderBy: ['email'] }); // also jsonbAgg(); distinct: true
+const dimensions = ['active']; // may be built at run time
+const totals = await User.findAll({
+  attributes: [
+    ...dimensions,
+    [grouping(...dimensions), 'level'],
+    [ids, 'ids'],
+    [emails, 'emails'],
+  ],
+  group: [groupingSets([dimensions, []])], // also rollup([...]), cube([...])
+  raw: true,
+});
+```
 
 FROM that is not a model: `sequelize.select({ from: { ids: { function: 'unnest', args: [cast(list, 'integer[]')], columns: ['id'] } } })`; `sequelize.subquery(...)` is the same SELECT for `insertFrom`, `exists()`, `Op.in`. `joins: { alias: { source, type: 'inner' | 'left', on } }` (finders, `count`, `select`) joins any source; no `on` means `ON true`, `{ lateral: subquery }` gives `JOIN LATERAL`. Address columns with `col('alias.column')`; in `where` use `'$alias.column$'`.
 
@@ -308,7 +332,7 @@ const fromStream = await Event.copyFrom(readEvents(), { columns: ['kind', 'paylo
 // fromArray === 2, fromStream === 1000; createdAt / updatedAt are filled in
 ```
 
-`Model.copyTo(options)` streams `COPY ... TO STDOUT` (async iterable of Buffer). `await sequelize.listen('channel', (payload) => ...)` returns an `unlisten` function; `sequelize.notify(channel, payload, { transaction })` delivers on commit. `transaction.advisoryLock(key)` / `tryAdvisoryLock(key)` take transaction-level advisory locks; `sequelize.withAdvisoryLock(key, fn)` runs `fn` in a transaction holding the lock.
+`Model.copyTo(options)` streams `COPY ... TO STDOUT` (async iterable of Buffer). `await sequelize.listen('channel', (payload) => ...)` returns an `unlisten` function; `sequelize.notify(channel, payload, { transaction })` delivers on commit. `transaction.advisoryLock(key)` / `tryAdvisoryLock(key)` take transaction-level advisory locks (also `(int4, int4)`, unhashed, and `{ shared, session }` with `advisoryUnlock`); `sequelize.withAdvisoryLock(key, fn)` runs `fn` in a transaction holding the lock.
 
 ## Raw queries
 
@@ -400,7 +424,7 @@ const bad = await sequelize
 
 postgrelize fixes v6 bugs on PostgreSQL instead of copying them (JSON `where` keys with special characters, `upsert` on partial unique indexes, `sync({ alter })` sequences, schema-aware `describeTable`, `Op.any` shorthand, unchecked function names and isolation levels, and more). The full list with issue numbers: <https://tormozz48.github.io/postgrelize/sequelize-issues>. Migration notes: <https://tormozz48.github.io/postgrelize/guide/migrating>.
 
-Not available from v6: other dialects, `Model.schema('tenant')` (use the `schema` option or `search_path` via `dialectOptions: { options: '-c search_path=tenant' }`), the `searchPath` option, named/shared `ENUM` types (each `ENUM` column gets `enum_<table>_<column>`), `create({ ignoreDuplicates })`.
+Not available from v6: other dialects, named/shared `ENUM` types (each `ENUM` column gets `enum_<table>_<column>`), `create({ ignoreDuplicates })`, custom `DataTypes.X.parse`, association hooks such as `Model.beforeAssociate`.
 
 ## PostgreSQL features that are NOT supported
 
@@ -414,9 +438,9 @@ Source of truth: <https://tormozz48.github.io/postgrelize/postgresql-coverage> (
 
 ## Security rules
 
-- **Values are bound** (`$1..$n`) in `where`, `create`, `update`, `upsert`, `insert`, `merge`, finder `replacements`, `bind`, `NOTIFY` payloads, advisory keys and `settings`. Never concatenate user input into SQL text.
+- **Values are bound** (`$1..$n`) in `where`, `create`, `update`, `upsert`, `insert`, `merge`, `bind`, `NOTIFY` payloads, advisory keys and `settings`. `replacements` (finders and `sequelize.query`), string arguments of `fn()` and `Op.is` values are written into the SQL text as escaped literals, like v6. Never concatenate user input into SQL text.
 - **Identifiers** (column, table, alias, schema, channel names) are quoted. Operators, function names, cast types, lock strengths, isolation levels and `order` directions are checked against allowlists and throw on anything else. If a column name comes from a user, map it through your own allowlist anyway.
-- **`literal()`, raw `sequelize.query` text and string `where` are raw by design** and not escaped. Use them only with constants you wrote.
+- **`literal()` and raw `sequelize.query` text are raw by design** and not escaped. Use them only with constants you wrote. A string `where` or string `order` throws.
 
 Full table of inputs and protections: <https://tormozz48.github.io/postgrelize/security>.
 

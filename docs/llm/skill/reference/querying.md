@@ -18,6 +18,8 @@ More patterns (JSON paths, `Op.hasKey`, `Op.any`, scopes, aggregates, pagination
 
 <<< @/examples/llm-usage.ts#query-options{ts}
 
+`filter(aggregate, where)` writes `aggregate FILTER (WHERE …)` in `attributes`, `having`, `order` and `over()` (PostgreSQL extension). The v6 `groupedLimit` finder option returns at most `limit` rows for each of `values`.
+
 ## Raw queries
 
 <<< @/examples/llm-usage.ts#raw{ts}

@@ -164,7 +164,7 @@ export class SelectQueryBuilder {
     const distinctOn = this.#targets.distinctOn(definition, alias, ctx, options.distinctOn);
     return {
       ...(distinctOn.length === 0 ? {} : { distinctOn }),
-      ...this.#joined(ctx, options),
+      ...this.#modifiers(ctx, options),
       ...(where === undefined ? {} : { where }),
       ...(group.length === 0 ? {} : { groupBy: group }),
       ...(having === undefined ? {} : { having }),
@@ -172,13 +172,21 @@ export class SelectQueryBuilder {
     };
   }
 
-  #joined(ctx: WhereCompiler, { pendingJoins }: SelectOptions): Partial<SelectNode> {
-    return pendingJoins === undefined ? {} : { joins: this.#joinClauses.build(pendingJoins, ctx) };
+  // `joins` and `selectDistinct`
+  #modifiers(ctx: WhereCompiler, options: SelectOptions): Partial<SelectNode> {
+    const { pendingJoins, selectDistinct } = options;
+    return {
+      ...(pendingJoins === undefined ? {} : { joins: this.#joinClauses.build(pendingJoins, ctx) }),
+      ...(selectDistinct === true ? { distinct: true } : {}),
+    };
   }
 
   #from(table: TableRef, alias: string, options: SelectOptions): FromItem {
     if (options.fromQuery !== undefined) {
       return { subquery: options.fromQuery, alias };
+    }
+    if (options.fromRelation !== undefined) {
+      return { ...options.fromRelation, alias } as FromItem;
     }
     return options.sample === undefined
       ? table

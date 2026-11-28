@@ -29,16 +29,21 @@ export class ModelValues {
    * Values of a new instance: attribute defaults and `null` primary keys.
    *
    * @param definition - Model definition.
+   * @param given - Values of the instance; like v6 they take the place of these, among the given
+   *   values, which sets the key order of `dataValues` (a given primary key is also read-only).
    * @returns Initial values.
    */
-  initial(definition: ModelDefinition): Values {
+  initial(definition: ModelDefinition, given: Values = {}): Values {
+    const missing = (entry: readonly [string, unknown]): boolean => given[entry[0]] === undefined;
     return Object.fromEntries([
       ...[...definition.attributes.values()]
         .filter((attribute) => attribute.defaultValue !== undefined)
-        .map((attribute) => [attribute.fieldName, this.#defaultValueOf(attribute)] as const),
+        .map((attribute) => [attribute.fieldName, this.#defaultValueOf(attribute)] as const)
+        .filter(missing),
       ...definition.primaryKeys
         .filter((name) => definition.attributes.get(name)?.defaultValue === undefined)
-        .map((name) => [name, null] as const),
+        .map((name) => [name, null] as const)
+        .filter(missing),
     ]);
   }
 

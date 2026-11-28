@@ -20,6 +20,7 @@ export type {
   JoinsOption,
   JsonTableColumnOptions,
   JsonTableOptions,
+  RelationSource,
   TableSampleOptions,
 } from './model/source-options.ts';
 export type {

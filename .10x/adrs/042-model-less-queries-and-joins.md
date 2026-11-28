@@ -1,4 +1,4 @@
-# ADR-039: Model-less queries and explicit joins over FROM sources
+# ADR-042: Model-less queries and explicit joins over FROM sources
 
 Status: Accepted (2026-11-28)
 

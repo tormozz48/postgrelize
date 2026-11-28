@@ -38,12 +38,54 @@ Entries link the pull request and, for roadmap work, the stage name and the ADR 
 
 ## [Unreleased]
 
+### Added
+
+- `sequelize.select()` and `sequelize.subquery()` run or embed a SELECT without a model, over `unnest`, `generate_series`, jsonb functions, `VALUES`, subqueries and `LATERAL` ([#360](https://github.com/tormozz48/postgrelize/pull/360), ADR-042).
+- `joins` option (`INNER` / `LEFT JOIN … ON`, `ON true` by default) on `findAll`, `findOne`, `count`, `subquery` and `sequelize.select` ([#360](https://github.com/tormozz48/postgrelize/pull/360), ADR-042).
+
+## [1.14.0] - 2026-11-28
+
+### Added
+
+- `transaction.advisoryLock(key1, key2)` and `tryAdvisoryLock(key1, key2)` take the `int4` pair lock without hashing; `{ session: true }` takes a session-level lock, released by `advisoryUnlock` or when the outermost transaction ends. One-key locks are unchanged. ADR-041. ([#355](https://github.com/tormozz48/postgrelize/pull/355))
+- `lock.of` accepts table aliases and lists (`FOR UPDATE OF "Doc", "lines->notes"`), and `lock.skipOrderGuard` marks a lock for application lock-ordering hooks. ADR-041. ([#355](https://github.com/tormozz48/postgrelize/pull/355))
+
+## [1.13.0] - 2026-11-28
+
+### Added
+
+- Ordered aggregates `arrayAgg`, `stringAgg`, `jsonbAgg` (`distinct`, `orderBy`), `arraySlice`, and `rollup`, `cube`, `groupingSets`, `grouping` for finders and `Model.subquery`, with `ExpressionResult` for the value types; `filter()` accepts the ordered aggregates; PostgreSQL extensions. [ADR-039](https://github.com/tormozz48/postgrelize/blob/main/.10x/adrs/039-aggregate-and-grouping-expressions.md). ([#352](https://github.com/tormozz48/postgrelize/pull/352))
+- `caseWhen().when(condition, value).else(value)`: `CASE` expressions for `attributes`, `where`, `order`, `group` and `having`. PostgreSQL extension, ADR-040. ([#353](https://github.com/tormozz48/postgrelize/pull/353))
+- `selectDistinct: true` on finders and `Model.subquery`: `SELECT DISTINCT`. The v6 `distinct` option of `count` is unchanged. ADR-040. ([#353](https://github.com/tormozz48/postgrelize/pull/353))
+
+### Fixed
+
+- `{ [Op.any]: col('tags') }` compares with the array column, like v6; the expression was bound as a value and the query failed. Differential test in `tests/compat/where-any-column.test.ts`. ([#353](https://github.com/tormozz48/postgrelize/pull/353))
+
+## [1.12.0] - 2026-11-28
+
+### Added
+
+- `source` takes a set-returning function, `VALUES` rows or `JSON_TABLE` (type `RelationSource`), so `insertFrom` can insert from `unnest` of bound arrays without reading the model table. ([#358](https://github.com/tormozz48/postgrelize/pull/358))
+- `silent` on `upsert`, `insert`, `insertFrom` and on `create` / `bulkCreate` with `onConflict`: an existing row keeps its `updatedAt` unless the values name it. **Behaviour change:** `silent: true` was ignored by `upsert` and by `onConflict` updates (Sequelize v6 ignores it in `upsert`). ([#356](https://github.com/tormozz48/postgrelize/pull/356))
+
 ## [1.11.0] - 2026-11-28
 
 ### Added
 
-- `sequelize.select()` and `sequelize.subquery()` run or embed a SELECT without a model, over `unnest`, `generate_series`, jsonb functions, `VALUES`, subqueries and `LATERAL` ([#360](https://github.com/tormozz48/postgrelize/pull/360), ADR-039).
-- `joins` option (`INNER` / `LEFT JOIN … ON`, `ON true` by default) on `findAll`, `findOne`, `count`, `subquery` and `sequelize.select` ([#360](https://github.com/tormozz48/postgrelize/pull/360), ADR-039).
+- `filter(aggregate, where)` writes the aggregate `FILTER (WHERE …)` clause in `attributes`, `having`, `order` and `where(...)`, also inside `over()`. ([#351](https://github.com/tormozz48/postgrelize/pull/351))
+- The v6 `findAll` option `groupedLimit` (it was ignored and returned every row): at most `limit` rows for each of `values`. Differential test in `tests/compat/grouped-limit.test.ts`. ([#343](https://github.com/tormozz48/postgrelize/pull/343))
+- `DataTypes.ABSTRACT` (also `ABSTRACT` and `Sequelize.ABSTRACT`) exists, so `instanceof DataTypes.ABSTRACT` no longer throws. Differential test in `tests/compat/datatypes-abstract.test.ts`. ([#345](https://github.com/tormozz48/postgrelize/pull/345))
+
+## [1.10.5] - 2026-11-28
+
+### Fixed
+
+- A generated foreign key of a model without a schema has the table name string as `references.model`, not `{ tableName }`, like v6. Differential test in `tests/compat/references-model-name.test.ts`. ([#347](https://github.com/tormozz48/postgrelize/pull/347))
+- `sequelize.options.define` assigned after construction applies to later definitions, and its `getterMethods`, `setterMethods` and `validate` are merged with the model's instead of being replaced. Differential test in `tests/compat/define-defaults-live.test.ts`. ([#348](https://github.com/tormozz48/postgrelize/pull/348))
+- `getXs` of `belongsToMany` runs one joined query instead of two and honours `joinTableAttributes`, `through.where` and `through.paranoid`, like v6. Differential test in `tests/compat/btm-getter-join.test.ts`. ([#350](https://github.com/tormozz48/postgrelize/pull/350))
+
+## [1.10.4] - 2026-11-28
 
 ### Fixed
 
@@ -718,8 +760,13 @@ First release: a PostgreSQL-only, Sequelize v6 drop-in ORM written in TypeScript
 - Associations and eager loading with `include` (M4, ADR-009). [#5](https://github.com/tormozz48/postgrelize/pull/5)
 - `QueryInterface`, `sync` / `drop` and constraints (M5, ADR-010). [#6](https://github.com/tormozz48/postgrelize/pull/6)
 
-[Unreleased]: https://github.com/tormozz48/postgrelize/compare/v1.11.0...HEAD
-[1.11.0]: https://github.com/tormozz48/postgrelize/compare/v1.10.3...v1.11.0
+[Unreleased]: https://github.com/tormozz48/postgrelize/compare/v1.14.0...HEAD
+[1.14.0]: https://github.com/tormozz48/postgrelize/compare/v1.13.0...v1.14.0
+[1.13.0]: https://github.com/tormozz48/postgrelize/compare/v1.12.0...v1.13.0
+[1.12.0]: https://github.com/tormozz48/postgrelize/compare/v1.11.0...v1.12.0
+[1.11.0]: https://github.com/tormozz48/postgrelize/compare/v1.10.5...v1.11.0
+[1.10.5]: https://github.com/tormozz48/postgrelize/compare/v1.10.4...v1.10.5
+[1.10.4]: https://github.com/tormozz48/postgrelize/compare/v1.10.3...v1.10.4
 [1.10.3]: https://github.com/tormozz48/postgrelize/compare/v1.10.2...v1.10.3
 [1.10.2]: https://github.com/tormozz48/postgrelize/compare/v1.10.1...v1.10.2
 [1.10.1]: https://github.com/tormozz48/postgrelize/compare/v1.10.0...v1.10.1

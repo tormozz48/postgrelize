@@ -6,14 +6,6 @@
       "area": "query-interface",
       "note": "Test calls private queryInterface.queryGenerator.addSchema."
     },
-    "A-references-model-object": {
-      "cause": "bug",
-      "area": "associations",
-      "note": "Generated FK attribute has references.model = {tableName} object, v6 has the plain table name string (getTableName()).",
-      "risk": "cosmetic",
-      "repro": "U.hasMany(T); T.rawAttributes.UId.references.model // {tableName:'Us'} (v6 'Us')",
-      "test": "BelongsTo association options allows the user to provide an attribute definition object as foreignKey works with a column that hasnt been defined before"
-    },
     "A-triage": {
       "cause": "triage",
       "area": "associations",
@@ -94,14 +86,6 @@
       "area": "connection",
       "note": "Test uses connectionManager internals (_clearDynamicOIDs, validate, _connect stubs, pool.read/write, getConnection hacks, queryGenerator)."
     },
-    "C-datatypes-abstract": {
-      "cause": "bug",
-      "area": "datatypes",
-      "note": "DataTypes.ABSTRACT export missing (typed in v6), so `instanceof DataTypes.ABSTRACT` throws.",
-      "risk": "cosmetic",
-      "repro": "typeof DataTypes.ABSTRACT // undefined",
-      "test": "should be able to override options on the default attributes"
-    },
     "C-datatypes-dialect-deep-import": {
       "cause": "harness",
       "area": "datatypes",
@@ -122,14 +106,6 @@
       "cause": "harness",
       "area": "associations",
       "note": "Support.clearDatabase replaces sequelize.models with a new object, detaching postgrelize ModelManager from sequelize.models, so modelManager.getModel finds nothing; real code unaffected (getModel works after define)."
-    },
-    "C-options-define-late": {
-      "cause": "bug",
-      "area": "config",
-      "note": "Mutating sequelize.options.define (global getter/setter methods) after construction has no effect for later define(); postgrelize snapshots it.",
-      "risk": "cosmetic",
-      "repro": "s.options.define={setterMethods:{default(){c++}}}; s.define('G',{x:STRING,default:STRING}).build({x:'a',default:'b'}) // c===0 (v6 1)",
-      "test": "set should be configurable with global functions"
     },
     "C-pglistenums-private": {
       "cause": "harness",
@@ -226,22 +202,6 @@
       "area": "harness",
       "note": "sequelize@6 itself gives the same stack header on current Node (no trailing colon for an empty message).",
       "test": "errors should maintain stack trace without message"
-    },
-    "D-btm-getter-two-queries": {
-      "cause": "bug",
-      "area": "btm",
-      "note": "belongsToMany getter runs two queries (junction, then target) where v6 runs one join, so SQL seen by logging differs",
-      "test": "[POSTGRES] Self can handle n:m associations with pre-defined through table",
-      "risk": "cosmetic",
-      "repro": "await person.getChildren({ logging }) // two statements, v6 one"
-    },
-    "D-grouped-limit-option": {
-      "cause": "bug",
-      "area": "grouped",
-      "note": "The undocumented v6 findAll option groupedLimit is not supported and is ignored; these tests were not reached before.",
-      "test": "[POSTGRES] Model findAll groupedLimit on: belongsToMany maps attributes from a grouped limit to models",
-      "risk": "wrong-result",
-      "repro": "await User.findAll({ groupedLimit: { limit: 3, on: User.Projects, values: [1, 2] } }) // option ignored"
     },
     "D-harness-datatype-internals": {
       "cause": "harness",
@@ -1258,44 +1218,30 @@
     },
     "test/integration/associations/belongs-to.test.js": {
       "failing": [
-        "[POSTGRES] BelongsTo association options allows the user to provide an attribute definition object as foreignKey works when taking a column directly from the object",
-        "[POSTGRES] BelongsTo association options allows the user to provide an attribute definition object as foreignKey works with a column that hasnt been defined before",
         "[POSTGRES] BelongsTo foreign key constraints can cascade updates",
         "[POSTGRES] BelongsTo foreign key constraints can restrict updates"
       ],
       "causes": {
-        "[POSTGRES] BelongsTo association options allows the user to provide an attribute definition object as foreignKey works when taking a column directly from the object": "A-references-model-object",
-        "[POSTGRES] BelongsTo association options allows the user to provide an attribute definition object as foreignKey works with a column that hasnt been defined before": "A-references-model-object",
         "[POSTGRES] BelongsTo foreign key constraints can cascade updates": "A-harness-queryGenerator-addSchema",
         "[POSTGRES] BelongsTo foreign key constraints can restrict updates": "A-harness-queryGenerator-addSchema"
       }
     },
     "test/integration/associations/has-many.test.js": {
       "failing": [
-        "[POSTGRES] HasMany Association options allows the user to provide an attribute definition object as foreignKey works when taking a column directly from the object",
-        "[POSTGRES] HasMany Association options allows the user to provide an attribute definition object as foreignKey works with a column that hasnt been defined before",
         "[POSTGRES] HasMany foreign key constraints 1:m can cascade updates",
         "[POSTGRES] HasMany foreign key constraints 1:m can restrict updates"
       ],
       "causes": {
-        "[POSTGRES] HasMany Association options allows the user to provide an attribute definition object as foreignKey works when taking a column directly from the object": "A-references-model-object",
-        "[POSTGRES] HasMany Association options allows the user to provide an attribute definition object as foreignKey works with a column that hasnt been defined before": "A-references-model-object",
         "[POSTGRES] HasMany foreign key constraints 1:m can cascade updates": "A-harness-queryGenerator-addSchema",
         "[POSTGRES] HasMany foreign key constraints 1:m can restrict updates": "A-harness-queryGenerator-addSchema"
       }
     },
     "test/integration/associations/has-one.test.js": {
       "failing": [
-        "[POSTGRES] HasOne Association options allows the user to provide an attribute definition object as foreignKey works when merging with an existing definition",
-        "[POSTGRES] HasOne Association options allows the user to provide an attribute definition object as foreignKey works when taking a column directly from the object",
-        "[POSTGRES] HasOne Association options allows the user to provide an attribute definition object as foreignKey works with a column that hasnt been defined before",
         "[POSTGRES] HasOne foreign key constraints can cascade updates",
         "[POSTGRES] HasOne foreign key constraints can restrict updates"
       ],
       "causes": {
-        "[POSTGRES] HasOne Association options allows the user to provide an attribute definition object as foreignKey works when merging with an existing definition": "A-references-model-object",
-        "[POSTGRES] HasOne Association options allows the user to provide an attribute definition object as foreignKey works when taking a column directly from the object": "A-references-model-object",
-        "[POSTGRES] HasOne Association options allows the user to provide an attribute definition object as foreignKey works with a column that hasnt been defined before": "A-references-model-object",
         "[POSTGRES] HasOne foreign key constraints can cascade updates": "A-harness-queryGenerator-addSchema",
         "[POSTGRES] HasOne foreign key constraints can restrict updates": "A-harness-queryGenerator-addSchema"
       }
@@ -1704,19 +1650,13 @@
       "failing": [
         "\"after each\" hook for \"correctly handles multiple transactions\"",
         "[POSTGRES] Sequelize constructor should set operators aliases on dialect queryGenerator",
-        "[POSTGRES] Sequelize define table should be able to override options on the default attributes",
-        "[POSTGRES] Sequelize define table should be able to override options on the default attributes",
-        "[POSTGRES] Sequelize define table should be able to override options on the default attributes",
         "[POSTGRES] Sequelize define transaction correctly handles multiple transactions",
-        "[POSTGRES] Sequelize set should be configurable with global functions",
         "[POSTGRES] Sequelize validate is an alias for .authenticate()"
       ],
       "causes": {
         "\"after each\" hook for \"correctly handles multiple transactions\"": "C-sequelize-internals",
         "[POSTGRES] Sequelize constructor should set operators aliases on dialect queryGenerator": "C-sequelize-internals",
-        "[POSTGRES] Sequelize define table should be able to override options on the default attributes": "C-datatypes-abstract",
         "[POSTGRES] Sequelize define transaction correctly handles multiple transactions": "C-sequelize-internals",
-        "[POSTGRES] Sequelize set should be configurable with global functions": "C-options-define-late",
         "[POSTGRES] Sequelize validate is an alias for .authenticate()": "C-validate-alias-identity"
       }
     },
@@ -1802,28 +1742,6 @@
       "failing": ["errors should maintain stack trace without message"],
       "causes": {
         "errors should maintain stack trace without message": "D-harness-stack-header"
-      }
-    },
-    "test/integration/associations/self.test.js": {
-      "failing": ["[POSTGRES] Self can handle n:m associations with pre-defined through table"],
-      "causes": {
-        "[POSTGRES] Self can handle n:m associations with pre-defined through table": "D-btm-getter-two-queries"
-      }
-    },
-    "test/integration/model/findAll/groupedLimit.test.js": {
-      "failing": [
-        "[POSTGRES] Model findAll groupedLimit on: belongsToMany [Flaky] works with computed order",
-        "[POSTGRES] Model findAll groupedLimit on: belongsToMany maps attributes from a grouped limit to models",
-        "[POSTGRES] Model findAll groupedLimit on: belongsToMany maps attributes from a grouped limit to models with include",
-        "[POSTGRES] Model findAll groupedLimit on: belongsToMany works with multiple orders",
-        "[POSTGRES] Model findAll groupedLimit on: belongsToMany works with paranoid junction models"
-      ],
-      "causes": {
-        "[POSTGRES] Model findAll groupedLimit on: belongsToMany maps attributes from a grouped limit to models": "D-grouped-limit-option",
-        "[POSTGRES] Model findAll groupedLimit on: belongsToMany maps attributes from a grouped limit to models with include": "D-grouped-limit-option",
-        "[POSTGRES] Model findAll groupedLimit on: belongsToMany [Flaky] works with computed order": "D-grouped-limit-option",
-        "[POSTGRES] Model findAll groupedLimit on: belongsToMany works with multiple orders": "D-grouped-limit-option",
-        "[POSTGRES] Model findAll groupedLimit on: belongsToMany works with paranoid junction models": "D-grouped-limit-option"
       }
     },
     "test/integration/model/findOne.test.js": {

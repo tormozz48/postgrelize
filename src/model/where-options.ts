@@ -1,8 +1,10 @@
 import type {
+  Case,
   Cast,
   Col,
   Excluded,
   Exists,
+  Filter,
   Fn,
   Json,
   Literal,
@@ -14,7 +16,7 @@ import type { Op } from '../expressions/op.ts';
 import type { AllowArray } from './types.ts';
 
 /** Expressions accepted in place of a value (`Excluded` only inside `onConflict`). */
-export type SqlValue = Literal | Fn | Col | Cast | Excluded | Subquery | Tuple;
+export type SqlValue = Literal | Fn | Col | Cast | Filter | Excluded | Subquery | Tuple | Case;
 
 // Like v6 `StaticValues`: a plain string, number, boolean, bigint, Date or Buffer compares with any column.
 type Serializable = string | number | bigint | boolean | Date | Buffer;
@@ -208,7 +210,7 @@ export type WhereAttributeHash<T = any> = WhereAttributeShape<[T]> & {
 /**
  * `where` option of queries (Sequelize v6 `WhereOptions`).
  *
- * A condition is an object keyed by attribute (equality, `IN` for arrays, or operators), a list of conditions (`OR`), or an expression (`where()`, `literal()`, `fn()`, ...). Values are always bound parameters.
+ * A condition is an object keyed by attribute (equality, `IN` for arrays, or operators), a list of conditions (`OR`), or an expression (`where()`, `literal()`, `fn()`, ...). Values are bound parameters, except the string arguments of `fn()` and `Op.is` values, which are escaped literals as in v6.
  *
  * @see {@link Op}
  *

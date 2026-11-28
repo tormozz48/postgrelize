@@ -13,7 +13,7 @@ Rules for anyone continuing this package, human or AI agent. Read it fully befor
 ## Golden rules
 
 1. **The v6 API is a contract.** Public names, option shapes, return values, error classes and hook order match Sequelize v6. Divergence is allowed only to fix a v6 bug ([ADR-016](.10x/adrs/016-v6-bug-divergence.md)), and every divergence is documented.
-2. **Values are always bound.** DML uses `$1..$n` parameters only ([ADR-002](.10x/adrs/002-pg-driver-bound-parameters.md)); the exceptions are `replacements` of `sequelize.query` and of the finders, which are written into the SQL as escaped literals like v6 ([ADR-036](.10x/adrs/036-inlined-raw-query-replacements.md), [ADR-037](.10x/adrs/037-inlined-finder-replacements.md)); the same holds for the string arguments of `fn()` and the value of `Op.is` ([ADR-038](.10x/adrs/038-inlined-fn-string-arguments.md)). DDL renders literals through `SqlLiteral` only ([ADR-010](.10x/adrs/010-ddl-literals.md)). Identifiers are always quoted by the shared quoting helper. Enum-like strings (lock strengths, isolation levels, function names, types) go through an allowlist. Never concatenate user input into SQL. Every input that reaches SQL has a row on the Security page and tests in `tests/integration/security/` ([ADR-020](.10x/adrs/020-injection-assurance.md)).
+2. **Values are always bound.** DML uses `$1..$n` parameters only ([ADR-002](.10x/adrs/002-pg-driver-bound-parameters.md)); the exceptions are `replacements` of `sequelize.query` and of the finders, which are written into the SQL as escaped literals like v6 ([ADR-036](.10x/adrs/036-inlined-raw-query-replacements.md), [ADR-037](.10x/adrs/037-inlined-finder-replacements.md)); the same holds for the string arguments of `fn()` and the value of `Op.is` ([ADR-038](.10x/adrs/038-inlined-fn-string-arguments.md)), and for the separator of `stringAgg` ([ADR-039](.10x/adrs/039-aggregate-and-grouping-expressions.md)). DDL renders literals through `SqlLiteral` only ([ADR-010](.10x/adrs/010-ddl-literals.md)). Identifiers are always quoted by the shared quoting helper. Enum-like strings (lock strengths, isolation levels, function names, types) go through an allowlist. Never concatenate user input into SQL. Every input that reaches SQL has a row on the Security page and tests in `tests/integration/security/` ([ADR-020](.10x/adrs/020-injection-assurance.md)).
 3. **Only `src/connection` imports `pg`.** No new runtime dependencies without an ADR. Current runtime deps: `inflection`, `validator`.
 4. **No change without a test that needs it** (YAGNI). Every bug fix gets a regression test.
 5. **Docs move with code.** A PR that changes behaviour updates its docs in the same PR (see [Documentation sync](#documentation-sync)).
@@ -214,46 +214,49 @@ Everything lives in `.10x/`:
 
 ### ADR index
 
-| ADR                                                          | Decision                                                      | Status                                                |
-| ------------------------------------------------------------ | ------------------------------------------------------------- | ----------------------------------------------------- |
-| [001](.10x/adrs/001-clean-room-typescript-v6-dropin.md)      | Clean-room TypeScript, Sequelize v6 drop-in, PostgreSQL only  | Accepted                                              |
-| [002](.10x/adrs/002-pg-driver-bound-parameters.md)           | `pg` driver, always-bound parameters                          | Accepted                                              |
-| [003](.10x/adrs/003-on-conflict-extension-api.md)            | `onConflict` option and `Model.insert()`                      | Accepted                                              |
-| [004](.10x/adrs/004-differential-compat-testing.md)          | Differential testing against sequelize@6                      | Accepted                                              |
-| [005](.10x/adrs/005-functional-core-class-shell.md)          | Functional core, thin class shell                             | Superseded by 018                                     |
-| [006](.10x/adrs/006-ci-cd-github-actions-packages.md)        | CI/CD on GitHub Actions, GitHub Packages                      | Accepted (publish part: 028)                          |
-| [007](.10x/adrs/007-typed-public-api-typedoc-pages.md)       | Typed public API, mandatory TSDoc, docs on Pages              | Accepted (site moved to VitePress + TypeDoc markdown) |
-| [008](.10x/adrs/008-model-lifecycle-validation.md)           | Hook pipeline, validator.js + Standard Schema                 | Accepted                                              |
-| [009](.10x/adrs/009-eager-loading-join-strategy.md)          | Eager loading via v6 JOIN strategy                            | Accepted                                              |
-| [010](.10x/adrs/010-ddl-literals.md)                         | DDL with escaped literals                                     | Accepted                                              |
-| [011](.10x/adrs/011-subquery-expressions.md)                 | Subqueries as expressions                                     | Accepted                                              |
-| [012](.10x/adrs/012-connection-features.md)                  | Connection features without extra deps                        | Accepted                                              |
-| [013](.10x/adrs/013-cte-and-copy-to.md)                      | CTE options, COPY TO                                          | Accepted                                              |
-| [014](.10x/adrs/014-replica-routing.md)                      | Read replica routing                                          | Accepted                                              |
-| [015](.10x/adrs/015-returning-old-include-scopes.md)         | `returningOld`, scopes of includes                            | Accepted                                              |
-| [016](.10x/adrs/016-v6-bug-divergence.md)                    | Fix inherited v6 bugs by default                              | Accepted                                              |
-| [017](.10x/adrs/017-effect-core.md)                          | Effect as internal effect system                              | Superseded by 018                                     |
-| [018](.10x/adrs/018-oop-architecture.md)                     | OOP architecture, no Effect                                   | Accepted                                              |
-| [019](.10x/adrs/019-documentation-sync.md)                   | `AGENTS.md` and documentation sync rules                      | Accepted                                              |
-| [020](.10x/adrs/020-injection-assurance.md)                  | SQL-injection assurance policy                                | Accepted                                              |
-| [021](.10x/adrs/021-decorators-mixins-size-limits.md)        | TC39 decorators, mixins, size limits                          | Accepted                                              |
-| [022](.10x/adrs/022-public-decorator-api.md)                 | Public model decorator API, `sequelize.addModels`             | Accepted                                              |
-| [023](.10x/adrs/023-named-prepared-statements.md)            | Opt-in named prepared statements (`statementCache`)           | Accepted                                              |
-| [025](.10x/adrs/025-ddl-object-names-and-trusted-sql.md)     | DDL object APIs: quoted names, guarded fragments, trusted SQL | Accepted                                              |
-| [027](.10x/adrs/027-constraint-index-partition-options.md)   | Constraint, index-expression and partition options            | Accepted                                              |
-| [026](.10x/adrs/026-types-ii-value-mapping.md)               | Value shapes of geometric, multirange, composite, PostGIS     | Accepted                                              |
-| [028](.10x/adrs/028-npmjs-publishing.md)                     | Publish `postgrelize` on npmjs.com, scoped mirror time-boxed  | Accepted                                              |
-| [029](.10x/adrs/029-file-size-limit-400.md)                  | File size limit 400 lines (supersedes the 150 of ADR-021)     | Accepted                                              |
-| [030](.10x/adrs/030-public-connection-manager.md)            | Public `sequelize.connectionManager` get/release contract     | Accepted                                              |
-| [031](.10x/adrs/031-retry-option.md)                         | `retry` option, in-house retry-as-promised semantics          | Accepted                                              |
-| [032](.10x/adrs/032-v6-type-api-parity.md)                   | Type-level parity with the Sequelize v6 declarations          | Accepted                                              |
-| [033](.10x/adrs/033-connection-manager-pool-destroy.md)      | `connectionManager.pool` counters and `destroyConnection`     | Accepted (extends 030)                                |
-| [034](.10x/adrs/034-cjs-default-export.md)                   | Constructable CommonJS entry and default export               | Accepted                                              |
-| [035](.10x/adrs/035-docs-reference-and-extension-marking.md) | Generated option reference, `<Ext />` extension marking       | Accepted                                              |
-| [036](.10x/adrs/036-inlined-raw-query-replacements.md)       | Inline `sequelize.query` `replacements` as escaped literals   | Accepted (narrow exception to 002)                    |
-| [037](.10x/adrs/037-inlined-finder-replacements.md)          | Inline finder `replacements` as escaped literals              | Accepted (extends 036)                                |
-| [038](.10x/adrs/038-inlined-fn-string-arguments.md)          | Inline `fn()` string arguments and `Op.is` values as literals | Accepted (extends 036, 037)                           |
-| [039](.10x/adrs/039-model-less-queries-and-joins.md)         | Model-less queries and `joins` over FROM sources              | Accepted                                              |
+| ADR                                                              | Decision                                                      | Status                                                |
+| ---------------------------------------------------------------- | ------------------------------------------------------------- | ----------------------------------------------------- |
+| [001](.10x/adrs/001-clean-room-typescript-v6-dropin.md)          | Clean-room TypeScript, Sequelize v6 drop-in, PostgreSQL only  | Accepted                                              |
+| [002](.10x/adrs/002-pg-driver-bound-parameters.md)               | `pg` driver, always-bound parameters                          | Accepted                                              |
+| [003](.10x/adrs/003-on-conflict-extension-api.md)                | `onConflict` option and `Model.insert()`                      | Accepted                                              |
+| [004](.10x/adrs/004-differential-compat-testing.md)              | Differential testing against sequelize@6                      | Accepted                                              |
+| [005](.10x/adrs/005-functional-core-class-shell.md)              | Functional core, thin class shell                             | Superseded by 018                                     |
+| [006](.10x/adrs/006-ci-cd-github-actions-packages.md)            | CI/CD on GitHub Actions, GitHub Packages                      | Accepted (publish part: 028)                          |
+| [007](.10x/adrs/007-typed-public-api-typedoc-pages.md)           | Typed public API, mandatory TSDoc, docs on Pages              | Accepted (site moved to VitePress + TypeDoc markdown) |
+| [008](.10x/adrs/008-model-lifecycle-validation.md)               | Hook pipeline, validator.js + Standard Schema                 | Accepted                                              |
+| [009](.10x/adrs/009-eager-loading-join-strategy.md)              | Eager loading via v6 JOIN strategy                            | Accepted                                              |
+| [010](.10x/adrs/010-ddl-literals.md)                             | DDL with escaped literals                                     | Accepted                                              |
+| [011](.10x/adrs/011-subquery-expressions.md)                     | Subqueries as expressions                                     | Accepted                                              |
+| [012](.10x/adrs/012-connection-features.md)                      | Connection features without extra deps                        | Accepted                                              |
+| [013](.10x/adrs/013-cte-and-copy-to.md)                          | CTE options, COPY TO                                          | Accepted                                              |
+| [014](.10x/adrs/014-replica-routing.md)                          | Read replica routing                                          | Accepted                                              |
+| [015](.10x/adrs/015-returning-old-include-scopes.md)             | `returningOld`, scopes of includes                            | Accepted                                              |
+| [016](.10x/adrs/016-v6-bug-divergence.md)                        | Fix inherited v6 bugs by default                              | Accepted                                              |
+| [017](.10x/adrs/017-effect-core.md)                              | Effect as internal effect system                              | Superseded by 018                                     |
+| [018](.10x/adrs/018-oop-architecture.md)                         | OOP architecture, no Effect                                   | Accepted                                              |
+| [019](.10x/adrs/019-documentation-sync.md)                       | `AGENTS.md` and documentation sync rules                      | Accepted                                              |
+| [020](.10x/adrs/020-injection-assurance.md)                      | SQL-injection assurance policy                                | Accepted                                              |
+| [021](.10x/adrs/021-decorators-mixins-size-limits.md)            | TC39 decorators, mixins, size limits                          | Accepted                                              |
+| [022](.10x/adrs/022-public-decorator-api.md)                     | Public model decorator API, `sequelize.addModels`             | Accepted                                              |
+| [023](.10x/adrs/023-named-prepared-statements.md)                | Opt-in named prepared statements (`statementCache`)           | Accepted                                              |
+| [025](.10x/adrs/025-ddl-object-names-and-trusted-sql.md)         | DDL object APIs: quoted names, guarded fragments, trusted SQL | Accepted                                              |
+| [027](.10x/adrs/027-constraint-index-partition-options.md)       | Constraint, index-expression and partition options            | Accepted                                              |
+| [026](.10x/adrs/026-types-ii-value-mapping.md)                   | Value shapes of geometric, multirange, composite, PostGIS     | Accepted                                              |
+| [028](.10x/adrs/028-npmjs-publishing.md)                         | Publish `postgrelize` on npmjs.com, scoped mirror time-boxed  | Accepted                                              |
+| [029](.10x/adrs/029-file-size-limit-400.md)                      | File size limit 400 lines (supersedes the 150 of ADR-021)     | Accepted                                              |
+| [030](.10x/adrs/030-public-connection-manager.md)                | Public `sequelize.connectionManager` get/release contract     | Accepted                                              |
+| [031](.10x/adrs/031-retry-option.md)                             | `retry` option, in-house retry-as-promised semantics          | Accepted                                              |
+| [032](.10x/adrs/032-v6-type-api-parity.md)                       | Type-level parity with the Sequelize v6 declarations          | Accepted                                              |
+| [033](.10x/adrs/033-connection-manager-pool-destroy.md)          | `connectionManager.pool` counters and `destroyConnection`     | Accepted (extends 030)                                |
+| [034](.10x/adrs/034-cjs-default-export.md)                       | Constructable CommonJS entry and default export               | Accepted                                              |
+| [035](.10x/adrs/035-docs-reference-and-extension-marking.md)     | Generated option reference, `<Ext />` extension marking       | Accepted                                              |
+| [036](.10x/adrs/036-inlined-raw-query-replacements.md)           | Inline `sequelize.query` `replacements` as escaped literals   | Accepted (narrow exception to 002)                    |
+| [037](.10x/adrs/037-inlined-finder-replacements.md)              | Inline finder `replacements` as escaped literals              | Accepted (extends 036)                                |
+| [038](.10x/adrs/038-inlined-fn-string-arguments.md)              | Inline `fn()` string arguments and `Op.is` values as literals | Accepted (extends 036, 037)                           |
+| [039](.10x/adrs/039-aggregate-and-grouping-expressions.md)       | Aggregate, slice and grouping expressions                     | Accepted (extends 038)                                |
+| [040](.10x/adrs/040-case-helper-select-distinct.md)              | `caseWhen()` helper and `selectDistinct` option               | Accepted                                              |
+| [041](.10x/adrs/041-advisory-pair-locks-and-row-lock-targets.md) | Two-key and session advisory locks, `lock.of` aliases         | Accepted                                              |
+| [042](.10x/adrs/042-model-less-queries-and-joins.md)             | Model-less queries and `joins` over FROM sources              | Accepted                                              |
 
 ## Git, PRs and releases
 

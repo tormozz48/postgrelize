@@ -29,7 +29,8 @@ export class ModelInstancePersistence<TAttributes extends object = Values> {
    * (and `after*`) hooks unless disabled in the options; updating an unchanged instance sends no query.
    *
    * @param options - Save options.
-   * @returns This instance with values returned by the database.
+   * @returns This instance. An insert takes the values returned by the database; an update only the
+   * generated columns and the columns written from an expression, as in Sequelize v6.
    * @throws ValidationError when validation fails.
    * @throws UniqueConstraintError when a unique constraint is violated.
    * @throws ForeignKeyConstraintError when a foreign key constraint is violated.
@@ -83,7 +84,8 @@ export class ModelInstancePersistence<TAttributes extends object = Values> {
     options?: SaveOptions<TAttributes>,
   ): Promise<this>;
   /**
-   * Sets values and saves the instance, same as {@link Model.set} followed by {@link Model.save}.
+   * Sets values with {@link Model.set} and saves only the passed keys (and the attributes changed by
+   * setters or hooks), as in Sequelize v6; other changed attributes stay unsaved.
    *
    * @param values - New values.
    * @param options - Save options.
@@ -160,6 +162,7 @@ export class ModelInstancePersistence<TAttributes extends object = Values> {
    * Re-reads the row from the database and replaces the instance values, discarding unsaved changes.
    * The row is read with `findOne` by primary key, so `include`, `attributes`, `paranoid`, `lock`,
    * scopes and the find hooks apply as in Sequelize v6 (a soft-deleted row needs `paranoid: false`).
+   * Without `include`, the associations the finder loaded the instance with are reloaded.
    *
    * @param options - Find options; `where` is always the primary key of this instance.
    * @returns This instance.

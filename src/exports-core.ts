@@ -4,6 +4,8 @@ import { DataTypes } from './data-types/data-types.ts';
 /** The `validator` (validator.js) library used by the built-in validators, e.g. `Validator.isEmail(value)` (Sequelize v6 `Validator`). */
 export const Validator = validator;
 export { DataTypes };
+/** Alias of `DataTypes.ABSTRACT` (Sequelize v6 module export). */
+export const ABSTRACT = DataTypes.ABSTRACT;
 /** Alias of `DataTypes.ARRAY` (Sequelize v6 module export). */
 export const ARRAY = DataTypes.ARRAY;
 /** Alias of `DataTypes.BIGINT` (Sequelize v6 module export). */
@@ -95,6 +97,23 @@ export { and, or } from './expressions/logic.ts';
 export { useInflection } from './model/inflector.ts';
 export type { Inflection } from './model/inflector.ts';
 export type { OpSymbol } from './expressions/op.ts';
+export {
+  arrayAgg,
+  arraySlice,
+  cube,
+  grouping,
+  groupingSets,
+  jsonbAgg,
+  rollup,
+  stringAgg,
+} from './expressions/aggregate-helpers.ts';
+export type {
+  Aggregate,
+  AggregateCallOptions,
+  ArraySlice,
+  ExpressionResult,
+  GroupingClause,
+} from './expressions/aggregate-expressions.ts';
 export { jsonbPath } from './expressions/jsonpath-helpers.ts';
 export type { JsonbPathKind, JsonbPathOptions } from './expressions/jsonpath-helpers.ts';
 export {
@@ -114,10 +133,12 @@ export {
   trigramWordSimilarity,
 } from './expressions/trigram-helpers.ts';
 export {
+  caseWhen,
   cast,
   col,
   excluded,
   exists,
+  filter,
   fn,
   json,
   literal,
@@ -127,10 +148,14 @@ export {
   where,
 } from './expressions/methods.ts';
 export type {
+  Case,
+  CaseBranch,
+  CaseElse,
   Cast,
   Col,
   Excluded,
   Exists,
+  Filter,
   Fn,
   Json,
   Literal,
@@ -152,6 +177,7 @@ export {
 } from './transaction/transaction.ts';
 export type {
   AdvisoryLockKey,
+  AdvisoryLockOptions,
   IsolationLevel,
   LockStrength,
   TransactionOptions,

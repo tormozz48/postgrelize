@@ -25,14 +25,16 @@ The same settings can be given as separate options, together with the pool, sess
 | `define`                   | Defaults for every model: `timestamps`, `underscored`, `freezeTableName`, `paranoid`, ...                                                                  |
 | `minifyAliases`            | Shorten generated aliases of deep includes to stay inside PostgreSQL's 63-byte identifier limit.                                                           |
 | `hooks`                    | Sequelize-level [hooks](./hooks-validation#sequelize-level-hooks) for every model.                                                                         |
-| `retry`                    | Retry failed connection acquisition and transaction starts; see [retrying](./sessions#retrying-failed-queries).                                            |
+| `retry`                    | Retry failed queries outside a transaction, connection acquisition and transaction starts; see [retrying](./sessions#retrying-failed-queries).             |
 | `replication`              | Read replicas and a writer; see [read replicas](./sessions#read-replicas).                                                                                 |
 | `statementCache` <Ext />   | Opt-in named prepared statements, bounded per connection; see [performance](./performance#prepared-statements).                                            |
-| `inAsAnyThreshold` <Ext /> | Length from which `IN (...)` lists compile to `= ANY($1)`, so one statement text serves every list length.                                                 |
+| `inAsAnyThreshold` <Ext /> | Length above which `IN (...)` lists compile to `= ANY($1)`, so one statement text serves every list length.                                                |
+| `clientMinMessages`        | `client_min_messages` of every session; default `'warning'`, so `NOTICE` messages are not sent. `false` or `'ignore'` keeps the server default.            |
+| `dialectModule`            | Accepted for v6 type compatibility and ignored: postgrelize always loads `pg`.                                                                             |
 
 ## Logging
 
-`logging` receives the SQL text of every executed query with the values inlined as literals, like Sequelize v6, so a logged statement can be run as it is. The query itself is still sent to the server with bound parameters; the second argument is `{ bind, parameterizedSql }` (the bound values and the statement as sent, `$1`, `$2`, …; `parameterizedSql` is a postgrelize extension). Use `false` to silence it and `benchmark: true` to receive the duration in milliseconds as the second argument. A per-query `logging` option overrides the instance value.
+`logging` receives the SQL text of every executed query, like Sequelize v6. Finders and deletes are logged with the values inlined as literals, so the logged statement can be run as it is; row writes (`create`, `save`, `update`, `upsert`) and queries with `bind` are logged with their placeholders, and `logQueryParameters: true` appends the values (they may be sensitive). The query itself is sent to the server with bound parameters; the second argument is `{ bind, parameterizedSql }` (the bound values and the statement as sent, `$1`, `$2`, …; `parameterizedSql` is a postgrelize extension). Use `false` to silence it and `benchmark: true` to receive the duration in milliseconds as the second argument. A per-query `logging` option overrides the instance value.
 
 <<< @/examples/connection.ts#logging{ts}
 

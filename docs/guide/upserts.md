@@ -35,7 +35,7 @@ onConflict: {
 
 <<< @/examples/upserts.ts#increment{ts}
 
-Inside `action.update`, `EXCLUDED` is the proposed row and the model name is the alias of the existing row. Use `excluded('attr')` for a column of the proposed row, `col('Counter.attr')` for the existing one, and `fn` / `literal` for anything else. `updatedAt` is set automatically.
+Inside `action.update`, `EXCLUDED` is the proposed row and the model name is the alias of the existing row. Use `excluded('attr')` for a column of the proposed row, `col('Counter.attr')` for the existing one, and `fn` / `literal` for anything else. `updatedAt` is set automatically; with `silent: true` an existing row keeps its `updatedAt` unless `update` names it (see [writes without hooks or `updatedAt`](./bulk-writes#without-hooks)).
 
 ### Conditional updates <Ext />
 
@@ -69,7 +69,7 @@ With `onConflict`, `upsert` resolves to `[instance, created]` with a real boolea
 
 ## RETURNING
 
-PostgreSQL returns written rows with `RETURNING`. Besides `create` and `save` (which always read the row back), postgrelize supports:
+PostgreSQL returns written rows with `RETURNING`. `create` and an inserting `save` read the row back; an updating `save` takes only generated columns and columns written from an expression (`fn`, `literal`) from the database, as in v6. postgrelize also supports:
 
 - `Model.update(values, { where, returning: true })` → `[count, instances]` (as in v6);
 - `Model.destroy({ where, returning: true })` → the deleted instances instead of a count (an extension).

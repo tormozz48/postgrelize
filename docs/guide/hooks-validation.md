@@ -25,7 +25,7 @@ As in v6, `beforeSave` / `afterSave` hooks are registered as both create and upd
 
 ### Sequelize-level hooks
 
-Hooks can also be registered for every model: through the `hooks` constructor option, with `sequelize.addHook(...)`, or as model defaults in `define: { hooks }`. Model hooks run first, then the Sequelize-level hooks:
+Hooks can also be registered for every model: through the `hooks` constructor option, with `sequelize.addHook(...)`, or as model defaults in `define: { hooks }`. Model hooks run first, then the Sequelize-level hooks; a model hook replaces the `define.hooks` hook of the same name:
 
 ```ts
 const sequelize = new Sequelize(url, {
@@ -36,7 +36,7 @@ sequelize.addHook('beforeConnect', async (config) => {
 });
 ```
 
-On the `Sequelize` instance every hook that runs also has a shorthand as in v6 (`sequelize.beforeCreate(fn)`, `sequelize.afterConnect('name', fn)`, `sequelize.beforeBulkSync(fn)`, ...) next to `addHook`, `removeHook`, `hasHook(s)` and `runHooks`; models have `Model.beforeSync(fn)` / `Model.afterSync(fn)` besides the lifecycle shorthands. Hooks postgrelize never runs (`beforeQuery`, `beforeAssociate`, ...) have no shorthand. The class-level `Sequelize.addHook`, `removeHook`, `hasHook(s)`, `runHooks` and the shorthands (`Sequelize.beforeInit(fn)`, ...) exist as in v6; `beforeInit(config, options)` and `afterInit(sequelize)` run for every instance created afterwards (`config` and `options` may be changed before they are used), the other static hooks are only stored. `sequelize.addHook('beforeDefine', (attributes, options) => ...)` runs when a model is defined and may change the model name (`options.modelName`), `options.name`, the attributes and the options; `afterDefine` receives the model.
+On the `Sequelize` instance the hooks that run have a shorthand as in v6 (except `beforeDefine` / `afterDefine`: add them with `addHook`) (`sequelize.beforeCreate(fn)`, `sequelize.afterConnect('name', fn)`, `sequelize.beforeBulkSync(fn)`, ...) next to `addHook`, `removeHook`, `hasHook(s)` and `runHooks`; models have `Model.beforeSync(fn)` / `Model.afterSync(fn)` besides the lifecycle shorthands. Hooks postgrelize never runs (`beforeQuery`, `beforeAssociate`, ...) have no shorthand. The class-level `Sequelize.addHook`, `removeHook`, `hasHook(s)`, `runHooks` and the shorthands (`Sequelize.beforeInit(fn)`, ...) exist as in v6; `beforeInit(config, options)` and `afterInit(sequelize)` run for every instance created afterwards (`config` and `options` may be changed before they are used), the other static hooks are only stored. `sequelize.addHook('beforeDefine', (attributes, options) => ...)` runs when a model is defined and may change the model name (`options.modelName`), `options.name`, the attributes and the options; `afterDefine` receives the model.
 
 `afterConnect` runs once for every new pooled connection, after `beforeConnect`, with `(connection, config)` as in v6; `connection` is the `pg` client, so the hook can run session setup on it. If the hook throws, the connection is closed and the query that needed it rejects with that error.
 

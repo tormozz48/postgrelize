@@ -1,7 +1,7 @@
 import type { PendingJoin } from './join-source-builder.ts';
 import type { LateralKeys } from './lateral-keys-builder.ts';
 import type { TableSampleOptions } from './source-options.ts';
-import type { Col, Fn, Literal } from '../expressions/methods.ts';
+import type { Case, Col, Filter, Fn, Literal } from '../expressions/methods.ts';
 import type { FromItem, LockNode, QueryNode, WithClause } from '../sql/ast.ts';
 
 /**
@@ -13,7 +13,7 @@ import type { FromItem, LockNode, QueryNode, WithClause } from '../sql/ast.ts';
  * const rows = await Post.findAll({ attributes: ['authorId', total], group: ['authorId'] });
  * ```
  */
-export type ProjectionAlias = readonly [string | Literal | Fn | Col, string];
+export type ProjectionAlias = readonly [string | Literal | Fn | Col | Filter | Case, string];
 
 /**
  * Selected attributes: a list of names or `[expression, alias]` pairs, or an `{ include, exclude }` spec.
@@ -38,7 +38,7 @@ export type AttributeSpec = Readonly<{
 export type OrderItem = string | unknown | readonly [unknown, string?];
 
 /** `order` option of finders: a single expression or a list of {@link OrderItem}. */
-export type Order = Fn | Col | Literal | OrderItem[];
+export type Order = Fn | Col | Literal | Case | OrderItem[];
 
 /** Model whose rows are locked by `lock.of`. */
 export type LockTarget = Readonly<{
@@ -46,15 +46,31 @@ export type LockTarget = Readonly<{
   name: string;
 }>;
 
-/** `lock` option of finders: `true` (`FOR UPDATE`), a lock strength, or `{ level, of }`. */
+/**
+ * `lock` option of finders: `true` (`FOR UPDATE`), a lock strength, or
+ * `{ level, of, skipOrderGuard }`.
+ */
 export type LockOption =
   | boolean
   | LockNode['strength']
   | Readonly<{
       /** Lock strength. */
       level: LockNode['strength'];
-      /** Model whose rows are locked (`FOR UPDATE OF`). */
-      of?: LockTarget;
+      /**
+       * Tables whose rows are locked (`FOR UPDATE OF`): a model, a table alias of the query, or a
+       * list of both. The main table's alias is the model name, an included one's is its association
+       * name (`posts`), a nested one's is the path (`posts->comments`). Strings and lists are
+       * PostgreSQL extensions.
+       */
+      of?: LockTarget | string | readonly (LockTarget | string)[];
+      /**
+       * Declares to the application's own lock-ordering hooks (`beforeFind` receives `options.lock`)
+       * that this lock must not count. postgrelize has no such guard and the SQL does not change.
+       * PostgreSQL extension.
+       * @defaultValue false
+       * @postgrelize
+       */
+      skipOrderGuard?: boolean;
     }>;
 
 /**
@@ -104,6 +120,15 @@ export type SelectOptions = {
    */
   distinctOn?: readonly unknown[];
   /**
+   * `SELECT DISTINCT`: drop duplicate result rows, e.g. of a join through `from` or `include`.
+   * The `order` of such a query may only use selected columns or their aliases. It is not the
+   * v6 count option `distinct`. PostgreSQL extension.
+   *
+   * @defaultValue false
+   * @postgrelize
+   */
+  selectDistinct?: boolean;
+  /**
    * `FETCH FIRST limit ROWS WITH TIES` instead of `LIMIT`: also returns the rows that tie with the
    * last one on the `order` columns. Needs `limit` and `order`. PostgreSQL extension.
    * @postgrelize
@@ -118,6 +143,8 @@ export type SelectOptions = {
   lateralKeys?: LateralKeys;
   /** @internal Resolved `source` subquery: rows come from it instead of the model table. */
   fromQuery?: QueryNode;
+  /** @internal Resolved `source` relation (`unnest(...)`, `VALUES`, `JSON_TABLE`). */
+  fromRelation?: FromItem;
   /** @internal Resolved `WITH` clause. */
   withClause?: WithClause;
   /** @internal Resolved extra FROM relations. */
