@@ -25,9 +25,19 @@
 
 - **Drop-in for Sequelize v6.** `Sequelize`, `Model`, `DataTypes`, `Op`, hooks, validations, scopes, paranoid models, associations and `include`, transactions, `QueryInterface` and `sync` behave like v6. A differential test suite runs every scenario on both libraries and compares results. The TypeScript types follow the v6 declarations too (`Model`, `ModelStatic`, `query<T>`, association mixins), checked by a type-level parity test.
 - **PostgreSQL first.** One dialect, so every feature can use PostgreSQL fully instead of the lowest common denominator.
-- **Fast.** In the library-overhead benchmark (no database) most operations take 3–10× less CPU time than on Sequelize v6, and a `where` with an `Op.in` of 5 000 values 18× less. Reads of many rows or with `hasMany` / `belongsToMany` includes gain 1.3–1.9×, and `build` + `toJSON` is on par. The table, the method and tuning tips are on the [Performance](https://tormozz48.github.io/postgrelize/guide/performance) page.
+- **Fast.** Most operations take 3–10× less CPU time than on Sequelize v6 in the library-overhead benchmark; see the table below.
 - **Safe by default.** Values are always bound parameters; identifiers are quoted; order directions, cast types and operators are allow-listed.
 - **Typed and documented.** Strict TypeScript, TSDoc on every export, [API reference](https://tormozz48.github.io/postgrelize/).
+
+| Library overhead (no database, CPU time) | v6 ÷ postgrelize |
+| ---------------------------------------- | ---------------: |
+| `findByPk`                               |             7.7× |
+| `findAll` 100 rows                       |             4.2× |
+| `create`                                 |             3.3× |
+| `where` with `Op.in` of 5 000 values     |              18× |
+| `build` + `toJSON`                       |             0.9× |
+
+Against a real database most of the time is spent in the network and in PostgreSQL, so the end-to-end difference is smaller: 1.1–2.4× less CPU per operation. The full table, the method and tuning tips are on the [Performance](https://tormozz48.github.io/postgrelize/guide/performance) page.
 
 ### What you get on top of Sequelize v6
 
@@ -44,17 +54,25 @@ Everything below is new in postgrelize; Sequelize v6 behaviour never changes. Ea
 
 Looking for one option or method? Use the [option reference](https://tormozz48.github.io/postgrelize/reference/options/) and the [API reference](https://tormozz48.github.io/postgrelize/api/).
 
+## How compatibility is verified
+
+- **Differential tests**: 150+ test files run the same scenarios on `sequelize@6` and postgrelize and compare the results.
+- **Sequelize's own test suite**: v6's mocha unit and integration tests run nightly in CI against the built package; every known failure is listed with a reason, and the list may only shrink.
+- **Type parity**: a corpus of v6-style TypeScript compiles against both libraries.
+- **Sequelize bugs**: 73 open Sequelize issues affecting PostgreSQL were reviewed; the ones fixed here have regression tests ([list](docs/sequelize-issues.md)).
+
+## When to use it
+
+- You have a Sequelize v6 app on PostgreSQL and want speed, bug fixes and PostgreSQL features without a rewrite.
+- You like the Sequelize model API and only use PostgreSQL.
+
+When not to: you need MySQL, SQLite or MSSQL, or you prefer a schema-first ORM (Prisma) or a SQL-first query builder (Drizzle, Kysely). postgrelize keeps the Sequelize model style on purpose.
+
 ## Install
 
 ```bash
 npm install postgrelize pg
 ```
-
-The package is published on npmjs.com as `postgrelize`. The former GitHub Packages name `@tormozz48/postgrelize` is deprecated: switch the dependency and your imports to `postgrelize`.
-
-### For LLMs and agents
-
-The package ships `llm/USAGE.md` (a compact, tested usage guide) and an Agent Skill in `skills/postgrelize/`, next to the typed `.d.ts` files with TSDoc. The docs site publishes [`llms.txt`](https://tormozz48.github.io/postgrelize/llms.txt) and [`llms-full.txt`](https://tormozz48.github.io/postgrelize/llms-full.txt). See [Using with LLMs and agents](https://tormozz48.github.io/postgrelize/guide/llm).
 
 ## Quick start
 
@@ -64,11 +82,20 @@ Guides for the Sequelize v6 API: [models and data types](https://tormozz48.githu
 
 All examples live in [docs/examples](docs/examples); each one runs in CI.
 
+## For LLMs and agents
+
+The package ships `llm/USAGE.md` (a compact, tested usage guide) and an Agent Skill in `skills/postgrelize/`, next to the typed `.d.ts` files with TSDoc. The docs site publishes [`llms.txt`](https://tormozz48.github.io/postgrelize/llms.txt) and [`llms-full.txt`](https://tormozz48.github.io/postgrelize/llms-full.txt). See [Using with LLMs and agents](https://tormozz48.github.io/postgrelize/guide/llm).
+
 ## Compatibility
 
 - PostgreSQL 16, 17 and 18 (tested in CI); some features need newer servers: `MERGE ... RETURNING` 17+, `returningOld` 18+.
 - Node.js 20+ (tested on 20, 22 and 24), `pg` driver.
 - A few behaviours intentionally differ from Sequelize v6 where v6 is wrong for PostgreSQL (e.g. `describeTable` defaults to `current_schema()` instead of `public`); see [Sequelize issues fixed in postgrelize](docs/sequelize-issues.md) for the full list.
+- The package is published on npmjs.com as `postgrelize`. The former GitHub Packages name `@tormozz48/postgrelize` is deprecated: switch the dependency and your imports to `postgrelize`.
+
+## Status
+
+Young project (first release November 2026), built with AI coding agents under the rules in [AGENTS.md](AGENTS.md) and checked by the compatibility gates above. Versioned with semver, every release in the [changelog](CHANGELOG.md). Issues and migration reports are very welcome.
 
 ## Links
 
