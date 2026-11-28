@@ -316,3 +316,7 @@ Tag `v1.3.0` on merge commit `afab89f` (PR #129), release.yml run 45052095979: c
 ## 1.13.0 prepared (2026-11-28, not released)
 
 - `caseWhen()`, `selectDistinct` (ADR-040) and the `Op.any` column fix, for the ddt migration, plus ordered aggregates and grouping sets (#352) from `main`. Version and changelog bumped in the feature PR; tagging needs the maintainer's approval.
+
+## Release 1.14.0 (2026-11-28, released)
+
+Tag `v1.14.0` on merge commit `dd15095` (PR #370), release.yml run 46173136502: ci gate, npm publish with provenance, GitHub Packages mirror and GitHub Release all green. `npm view postgrelize` shows `1.14.0` (`latest`, visible after a registry delay); clean install imports in ESM (167 exports) and CJS (168 keys). Contents: locking for the ddt migration (PR #355, ADR-041): two-key and session advisory locks, `lock.of` table aliases and lists, `lock.skipOrderGuard`. Bench gate passed: run 46172009661, v1.13.0 against `1718e7b`, geometric mean +0.8%, worst postgrelize case +4.2%.
