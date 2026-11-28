@@ -44,6 +44,8 @@ Entries link the pull request and, for roadmap work, the stage name and the ADR 
 
 - `source` takes a set-returning function, `VALUES` rows or `JSON_TABLE` (type `RelationSource`), so `insertFrom` can insert from `unnest` of bound arrays without reading the model table. ([#358](https://github.com/tormozz48/postgrelize/pull/358))
 - `silent` on `upsert`, `insert`, `insertFrom` and on `create` / `bulkCreate` with `onConflict`: an existing row keeps its `updatedAt` unless the values name it. **Behaviour change:** `silent: true` was ignored by `upsert` and by `onConflict` updates (Sequelize v6 ignores it in `upsert`). ([#356](https://github.com/tormozz48/postgrelize/pull/356))
+- The v6 `findAll` option `groupedLimit` (it was ignored and returned every row): at most `limit` rows for each of `values`. Differential test in `tests/compat/grouped-limit.test.ts`. ([#343](https://github.com/tormozz48/postgrelize/pull/343))
+- `DataTypes.ABSTRACT` (also `ABSTRACT` and `Sequelize.ABSTRACT`) exists, so `instanceof DataTypes.ABSTRACT` no longer throws. Differential test in `tests/compat/datatypes-abstract.test.ts`. ([#345](https://github.com/tormozz48/postgrelize/pull/345))
 
 ## [1.10.5] - 2026-11-28
 
