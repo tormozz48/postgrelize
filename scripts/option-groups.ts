@@ -26,6 +26,8 @@ export const OPTION_GROUPS: readonly OptionGroup[] = [
       'AggregateCallOptions',
       'JsonTableOptions',
       'JsonTableColumnOptions',
+      'JoinOptions',
+      'SourceQueryOptions',
       'JsonbPathOptions',
       'TsRankOptions',
       'TsHeadlineOptions',

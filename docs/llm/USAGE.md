@@ -111,6 +111,8 @@ Ordered aggregates `arrayAgg` / `stringAgg` / `jsonbAgg` (`{ distinct, orderBy }
 
 <<< @/examples/llm-usage.ts#aggregates{ts}
 
+FROM that is not a model: `sequelize.select({ from: { ids: { function: 'unnest', args: [cast(list, 'integer[]')], columns: ['id'] } } })`; `sequelize.subquery(...)` is the same SELECT for `insertFrom`, `exists()`, `Op.in`. `joins: { alias: { source, type: 'inner' | 'left', on } }` (finders, `count`, `select`) joins any source; no `on` means `ON true`, `{ lateral: subquery }` gives `JOIN LATERAL`. Address columns with `col('alias.column')`; in `where` use `'$alias.column$'`.
+
 ## COPY, listen/notify, locks
 
 <<< @/examples/copy.ts#copy-from{ts}

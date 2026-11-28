@@ -38,6 +38,11 @@ Entries link the pull request and, for roadmap work, the stage name and the ADR 
 
 ## [Unreleased]
 
+### Added
+
+- `sequelize.select()` and `sequelize.subquery()` run or embed a SELECT without a model, over `unnest`, `generate_series`, jsonb functions, `VALUES`, subqueries and `LATERAL` ([#360](https://github.com/tormozz48/postgrelize/pull/360), ADR-042).
+- `joins` option (`INNER` / `LEFT JOIN … ON`, `ON true` by default) on `findAll`, `findOne`, `count`, `subquery` and `sequelize.select` ([#360](https://github.com/tormozz48/postgrelize/pull/360), ADR-042).
+
 ## [1.14.0] - 2026-11-28
 
 ### Added
