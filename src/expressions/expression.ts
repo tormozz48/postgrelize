@@ -1,4 +1,6 @@
+import type { Aggregate, ArraySlice, GroupingClause } from './aggregate-expressions.ts';
 import type { Cast, Col, Filter, Fn } from './call-expressions.ts';
+import type { Case } from './case-expression.ts';
 import type { Excluded, Json, Where } from './condition-expressions.ts';
 import type { Literal } from './methods.ts';
 import type { Exists, Subquery } from './query-expressions.ts';
@@ -34,6 +36,14 @@ export interface SqlExpressionVisitor<R> {
   visitFilter(expression: Filter): R;
   /** Visits a {@link Tuple}. */
   visitTuple(expression: Tuple): R;
+  /** Visits a {@link Case}. */
+  visitCase(expression: Case): R;
+  /** Visits a {@link Aggregate}. */
+  visitAggregate(expression: Aggregate): R;
+  /** Visits a {@link ArraySlice}. */
+  visitArraySlice(expression: ArraySlice): R;
+  /** Visits a {@link GroupingClause}. */
+  visitGroupingClause(expression: GroupingClause): R;
 }
 
 // Shared through the global symbol registry so that expressions built by another copy of the

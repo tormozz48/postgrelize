@@ -49,8 +49,10 @@ const CONSTRAINTS = 'tests/integration/constraints-indexes.test.ts';
 const CONSTRAINTS18 = 'tests/integration/constraints-indexes-pg18.test.ts';
 const CTE = 'tests/integration/cte-copy-to.test.ts';
 const CTEX = 'tests/integration/cte-extras.test.ts';
+const CASED = 'tests/integration/case-distinct.test.ts';
 const SETOPS = 'tests/integration/set-ops-from.test.ts';
 const ISSUES = 'tests/integration/sequelize-issues.test.ts';
+const AGG = 'tests/integration/aggregates.test.ts';
 const CRUD = 'tests/compat/crud.test.ts';
 const QI = 'tests/compat/query-interface.test.ts';
 
@@ -78,6 +80,8 @@ export const AREAS: readonly string[] = [SELECT, DML, OPS, TYPES, DDL, SESSION, 
 /** All rows of the matrix. */
 export const POSTGRESQL_FEATURES: readonly FeatureRow[] = [
   // SELECT clauses
+  { area: SELECT, feature: 'SELECT DISTINCT', minPg: '16', status: 'supported', beyondV6: true, example: 'case-distinct.ts#select-distinct', guide: 'advanced-queries#select-distinct', test: t(CASED, 'drops duplicates of a multi-source join in findAll and subquery'), note: '`selectDistinct` find option.' },
+  { area: SELECT, feature: 'CASE expressions', minPg: '16', status: 'supported', beyondV6: true, example: 'case-distinct.ts#case', guide: 'advanced-queries#case', test: t(CASED, 'selects, filters and orders by a numeric rank'), note: '`caseWhen().when().else()`.' },
   { area: SELECT, feature: 'DISTINCT ON', minPg: '16', status: 'supported', beyondV6: true, example: 'advanced-queries.ts#distinct-on', guide: 'advanced-queries#distinct-on', test: t(POWER, 'returns the top post per user with DISTINCT ON'), note: '`distinctOn` find option.' },
   { area: SELECT, feature: 'Window functions (OVER, PARTITION BY)', minPg: '16', status: 'supported', beyondV6: true, example: 'advanced-queries.ts#window', guide: 'advanced-queries#window-functions', test: t(POWER, 'ranks rows with window functions'), note: '`over()` expression; named `WINDOW` clauses and frame clauses are not modelled.' },
   { area: SELECT, feature: 'CTEs and WITH RECURSIVE', minPg: '16', status: 'supported', beyondV6: true, example: 'advanced-queries.ts#recursive-cte', guide: 'advanced-queries#common-table-expressions', test: t(CTE, 'walks a tree with WITH RECURSIVE'), note: '`with` find option.' },
@@ -85,7 +89,7 @@ export const POSTGRESQL_FEATURES: readonly FeatureRow[] = [
   { area: SELECT, feature: 'Data-modifying CTEs (WITH … UPDATE/DELETE … RETURNING)', minPg: '16', status: 'supported', beyondV6: true, example: 'advanced-queries.ts#data-modifying-cte', guide: 'advanced-queries#data-modifying-ctes', test: t(CTEX, 'deletes rows and reads the deleted rows through source'), note: '`Model.updateStatement()`, `deleteStatement()`, `insertStatement()` in `with`; the query goes to the writer. `INSERT … SELECT FROM cte` as the main statement is not supported.' },
   { area: SELECT, feature: 'CTE SEARCH / CYCLE clauses', minPg: '16', status: 'supported', beyondV6: true, example: 'advanced-queries.ts#cte-search', guide: 'advanced-queries#search-and-cycle', test: t(CTEX, 'orders a tree depth first and breadth first'), note: '`search` and `cycle` in a recursive `with` definition; `cycle.using` is required.' },
   { area: SELECT, feature: 'LATERAL joins', minPg: '16', status: 'supported', beyondV6: true, example: 'advanced-queries.ts#lateral', guide: 'advanced-queries#lateral-joins-and-top-n-per-parent', test: t(SETOPS, 'correlates a LATERAL subquery with the model row'), note: '`from: { alias: { lateral: subquery } }`; `lateral: true` on a `separate` include with `limit` reads the top rows per parent.' },
-  { area: SELECT, feature: 'GROUPING SETS / ROLLUP / CUBE', minPg: '16', status: 'literal', test: t(PG, 'groups with GROUPING SETS / ROLLUP through literal()'), note: '`group: literal("ROLLUP (a, b)")`. `GROUPING()` through `fn("grouping", …)`.' },
+  { area: SELECT, feature: 'GROUPING SETS / ROLLUP / CUBE', minPg: '16', status: 'supported', beyondV6: true, example: 'aggregates.ts#grouping-sets', guide: 'advanced-queries#rollup-cube-and-grouping-sets', test: t(AGG, 'returns subtotals of GROUPING SETS built from a runtime list'), note: '`rollup()`, `cube()`, `groupingSets()` in `group`; `grouping()` for `GROUPING()`.' },
   { area: SELECT, feature: 'Row locks: FOR UPDATE / NO KEY UPDATE / SHARE / KEY SHARE, OF, NOWAIT, SKIP LOCKED', minPg: '16', status: 'supported', beyondV6: false, test: t(PG, 'renders every row-lock strength with OF, NOWAIT and SKIP LOCKED'), note: '`lock`, `skipLocked`, `noWait` find options.' },
   { area: SELECT, feature: 'ORDER BY … NULLS FIRST / LAST', minPg: '16', status: 'supported', beyondV6: true, example: 'querying.ts#nulls-order', guide: 'querying#selecting-ordering-and-paginating', test: t(PG, 'orders with NULLS FIRST / NULLS LAST'), note: 'Order direction string, e.g. `["rank", "ASC NULLS LAST"]`.' },
   { area: SELECT, feature: 'TABLESAMPLE', minPg: '16', status: 'supported', beyondV6: true, example: 'advanced-queries.ts#tablesample', guide: 'advanced-queries#tablesample', test: t(SETOPS, 'samples the model table and keeps the percent bound'), note: '`sample: { method, percent, seed }` find option and `{ model, sample }` in `from`.' },
@@ -95,7 +99,8 @@ export const POSTGRESQL_FEATURES: readonly FeatureRow[] = [
   { area: SELECT, feature: 'Row-value comparison (keyset pagination)', minPg: '16', status: 'supported', beyondV6: true, example: 'advanced-queries.ts#keyset', guide: 'advanced-queries#row-comparison-and-keyset-pagination', test: t(POWER, 'paginates with row comparison (keyset)'), note: '`tuple()` expression.' },
   { area: SELECT, feature: 'Standalone VALUES lists and set-returning functions in FROM (unnest, generate_series, WITH ORDINALITY)', minPg: '16', status: 'supported', beyondV6: true, example: 'advanced-queries.ts#from-sources', guide: 'advanced-queries#values-set-returning-functions-and-json-table', test: t(SETOPS, 'reads from set-returning functions, with ordinality'), note: '`from` entries `{ values }` and `{ function, args, columns, ordinality }`.' },
   { area: SELECT, feature: 'Aggregate FILTER (WHERE)', minPg: '16', status: 'supported', beyondV6: true, example: 'advanced-queries.ts#filter', guide: 'advanced-queries#aggregate-filter', test: t('tests/integration/aggregate-filter.test.ts', 'works with group and having'), note: '`filter(fn(...), where)` expression, also inside `over()`.' },
-  { area: SELECT, feature: 'Aggregates with ORDER BY and ordered-set forms', minPg: '16', status: 'literal', note: 'Plain aggregates through `fn()`; `ORDER BY` inside the call and `WITHIN GROUP` through `literal()`.' },
+  { area: SELECT, feature: 'Aggregates with DISTINCT / ORDER BY (array_agg, string_agg, jsonb_agg), array slices', minPg: '16', status: 'supported', beyondV6: true, example: 'aggregates.ts#ordered', guide: 'advanced-queries#ordered-aggregates-and-array-slices', test: t(AGG, 'orders, deduplicates and slices inside findAll'), note: '`arrayAgg()`, `stringAgg()`, `jsonbAgg()`, `arraySlice()`.' },
+  { area: SELECT, feature: 'Ordered-set aggregates (WITHIN GROUP)', minPg: '16', status: 'literal', note: 'Plain aggregates through `fn()`; `WITHIN GROUP` through `literal()`.' },
   { area: SELECT, feature: 'ONLY (table inheritance)', minPg: '16', status: 'out-of-scope', note: 'Legacy inheritance; partitioning is the supported way to split tables.' },
 
   // DML

@@ -32,6 +32,29 @@ A subquery can reference the outer query with `col('User.id')` (a correlated sub
 
 As PostgreSQL requires, the `order` must start with the `distinctOn` expressions.
 
+## `SELECT DISTINCT` <Ext />
+
+`selectDistinct: true` on finders and `Model.subquery` removes duplicate result rows, for example of a join through `from` or `include`:
+
+<<< @/examples/case-distinct.ts#select-distinct{ts}
+
+- It is not the v6 option `distinct`, which belongs to `count` and `findAndCountAll` and keeps its meaning.
+- PostgreSQL only allows `ORDER BY` expressions that are in the select list. Order an expression with bound values by its alias (`order: [[col('rank'), 'ASC']]`); the same applies to `group`.
+- Includes select the primary keys of the included models, so rows stay distinct per joined row unless the include has `attributes: []`.
+- `count` and `findAndCountAll` do not apply it: use `count({ distinct: true, col })`.
+
+## `CASE` <Ext />
+
+`caseWhen().when(condition, value).else(value)` builds a searched `CASE` expression for `attributes`, `where`, `order`, `group` and `having`. A condition is anything `where` accepts. Without `else` the result is `NULL`.
+
+<<< @/examples/case-distinct.ts#case{ts}
+
+Values are bound parameters. Numbers, bigints, booleans and dates are cast, so `10` sorts after `2`; strings take the type PostgreSQL infers.
+
+`order` takes any expression with a direction, without `literal()`:
+
+<<< @/examples/case-distinct.ts#computed-order{ts}
+
 ## Window functions <Ext />
 
 `over(fn, { partitionBy, orderBy })` adds an `OVER (...)` clause to a function call. Use it in `attributes` (and, through a subquery or CTE, in filters):
@@ -48,11 +71,31 @@ The condition is an ordinary `where`: attribute names resolve to the queried mod
 
 <<< @/examples/advanced-queries.ts#filter{ts}
 
+## Ordered aggregates and array slices <Ext />
+
+`arrayAgg`, `stringAgg` and `jsonbAgg` take `{ distinct, orderBy }`, which are written inside the call: `array_agg(DISTINCT x ORDER BY y DESC NULLS LAST)`. `arraySlice(expr, from, to)` adds `(...)[from:to]`. Strings are attribute names (mapped to columns); pass `col`, `fn` or `literal` for anything else. `orderBy` uses the same format and direction allow-list as `order`, and the `stringAgg` separator is written as an escaped literal. With `distinct`, PostgreSQL requires every `orderBy` expression to be an argument of the call.
+
+<<< @/examples/aggregates.ts#ordered{ts}
+
+`filter()` accepts these expressions too (`filter(arrayAgg('id'), where)`), and a filtered one keeps its value type and can be sliced.
+
+Finders do not derive row types from `attributes` (as in v6). Each expression carries the type of its value, read with `ExpressionResult<typeof expr>`; the element type is the one you declare (`arrayAgg<number>`) and is not checked against the database. The driver returns `bigint` and `numeric` array elements as strings, and arrays of enum types as one string.
+
+## `ROLLUP`, `CUBE` and `GROUPING SETS` <Ext />
+
+`rollup(items)`, `cube(items)` and `groupingSets(sets)` are `group` items, and `grouping(...items)` is the `GROUPING()` function for `attributes`, `having` and `order`. Each takes plain arrays, so the list can be built at run time. A nested list is one parenthesized group; `[]` in `groupingSets` is the grand total. An empty list of items or sets throws. They work in finders and `Model.subquery()`.
+
+<<< @/examples/aggregates.ts#grouping-sets{ts}
+
 ## Row comparison and keyset pagination <Ext />
 
 `tuple(...)` builds a row value `(a, b)`. Combined with `where(left, operator, right)`, it expresses keyset ("seek") pagination, which stays fast on deep pages where `OFFSET` does not:
 
 <<< @/examples/advanced-queries.ts#keyset{ts}
+
+`Op.isDistinctFrom` and `Op.isNotDistinctFrom` also compare rows, treating `NULL` as a value:
+
+<<< @/examples/case-distinct.ts#row-distinct{ts}
 
 Back the comparison with an index on the same columns in the same order, e.g. `indexes: [{ fields: ['rank', 'id'] }]`.
 
@@ -67,6 +110,12 @@ The `with` option adds `WITH` clauses to `findAll`, `findOne`, `count`, aggregat
 - `recursive` makes the clause `WITH RECURSIVE` and is joined to `query` with `UNION ALL` (`unionAll: false` for `UNION`).
 - Inside the recursive part, `from: { tree: 'tree' }` adds the CTE as an extra relation, so `col('tree.id')` can reference it.
 - `materialized: true` / `false` adds `MATERIALIZED` / `NOT MATERIALIZED`.
+
+A recursive part can follow an array column:
+
+<<< @/examples/case-distinct.ts#array-walk{ts}
+
+A CTE is also a join target (`from: { alias: '<cte name>' }`, an inner join through `where`) and a source for `exists()` (`Model.subquery({ source: '<cte name>', as: 'alias', ... })`).
 
 CTEs can also be used as filters:
 
@@ -174,5 +223,5 @@ For exporting rows as text, [`copyTo`](./bulk-writes#export-with-copyto) is fast
 ## API reference
 
 - [`Model`](/api/classes/Model) — `subquery`, `findEach`
-- [`exists`](/api/functions/exists), [`filter`](/api/functions/filter), [`notExists`](/api/functions/notExists), [`over`](/api/functions/over), [`tuple`](/api/functions/tuple), [`where`](/api/variables/where)
+- [`exists`](/api/functions/exists), [`filter`](/api/functions/filter), [`notExists`](/api/functions/notExists), [`caseWhen`](/api/functions/caseWhen), [`over`](/api/functions/over), [`tuple`](/api/functions/tuple), [`where`](/api/variables/where)
 - [`CteDefinition`](/api/type-aliases/CteDefinition), [`CteFindOptions`](/api/type-aliases/CteFindOptions), [`WindowOptions`](/api/type-aliases/WindowOptions)

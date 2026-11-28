@@ -9,6 +9,14 @@ export type FnNode = Readonly<{
   name: string;
   args: readonly ExprNode[];
   distinct?: boolean;
+  /** `ORDER BY` inside an aggregate call. */
+  orderBy?: readonly OrderNode[];
+}>;
+export type SliceNode = Readonly<{ kind: 'slice'; expr: ExprNode; from?: number; to?: number }>;
+export type GroupingNode = Readonly<{
+  kind: 'grouping';
+  type: 'ROLLUP' | 'CUBE' | 'GROUPING SETS';
+  items: readonly ExprNode[];
 }>;
 export type CastNode = Readonly<{ kind: 'cast'; expr: ExprNode; type: string }>;
 export type BinaryNode = Readonly<{ kind: 'binary'; op: string; left: ExprNode; right: ExprNode }>;
@@ -32,6 +40,11 @@ export type OverNode = Readonly<{
   partitionBy: readonly ExprNode[];
   orderBy: readonly OrderNode[];
 }>;
+export type CaseNode = Readonly<{
+  kind: 'case';
+  branches: readonly Readonly<{ when: ExprNode; result: ExprNode }>[];
+  otherwise?: ExprNode;
+}>;
 export type FilterNode = Readonly<{ kind: 'filter'; expr: ExprNode; where: ExprNode }>;
 export type ValuesNode = Readonly<{ kind: 'values'; rows: readonly (readonly ExprNode[])[] }>;
 
@@ -52,7 +65,10 @@ export type ExprNode =
   | SubqueryNode
   | AliasNode
   | ValuesNode
+  | CaseNode
   | OverNode
+  | SliceNode
+  | GroupingNode
   | FilterNode;
 
 export type OrderNode = Readonly<{

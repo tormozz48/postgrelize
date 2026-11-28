@@ -1,6 +1,7 @@
 import { SqlAst, type ExprNode } from '../sql/ast.ts';
 import {
   SqlExpression,
+  type Case,
   type Cast,
   type Col,
   type Excluded,
@@ -15,7 +16,14 @@ import {
   type Tuple,
   type Where,
 } from '../expressions/methods.ts';
+import type {
+  Aggregate,
+  ArraySlice,
+  GroupingClause,
+} from '../expressions/aggregate-expressions.ts';
 import { Op } from '../expressions/op.ts';
+import { AggregateCompiler } from './aggregate-compiler.ts';
+import { CaseCompiler } from './case-compiler.ts';
 import { ComparisonCompiler } from './comparison-compiler.ts';
 import { ConditionCompiler } from './condition-compiler.ts';
 import { OperandResolver } from './operand-resolver.ts';
@@ -50,6 +58,8 @@ const splitConditions = (value: unknown): readonly unknown[] =>
 const operands = new OperandResolver();
 const conditions = new ConditionCompiler(new ComparisonCompiler());
 const windows = new WindowCompiler(operands);
+const aggregates = new AggregateCompiler(windows);
+const cases = new CaseCompiler();
 
 /**
  * Compiles Sequelize v6 `where` / `having` values and expression builders into AST nodes.
@@ -212,6 +222,26 @@ export class WhereCompiler implements SqlExpressionVisitor<ExprNode> {
   /** @internal */
   visitOver(value: Over): ExprNode {
     return windows.over(this, value);
+  }
+
+  /** @internal */
+  visitCase(value: Case): ExprNode {
+    return cases.case(this, value);
+  }
+
+  /** @internal */
+  visitAggregate(value: Aggregate): ExprNode {
+    return aggregates.aggregate(this, value);
+  }
+
+  /** @internal */
+  visitArraySlice(value: ArraySlice): ExprNode {
+    return aggregates.slice(this, value);
+  }
+
+  /** @internal */
+  visitGroupingClause(value: GroupingClause): ExprNode {
+    return aggregates.clause(this, value);
   }
 
   /** @internal */
