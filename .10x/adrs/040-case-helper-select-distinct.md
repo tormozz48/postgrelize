@@ -1,4 +1,4 @@
-# ADR-039: `caseWhen()` helper and `selectDistinct` option
+# ADR-040: `caseWhen()` helper and `selectDistinct` option
 
 Status: Accepted (2026-11-28)
 

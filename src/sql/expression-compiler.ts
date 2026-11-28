@@ -5,10 +5,12 @@ import type {
   ExprNode,
   FilterNode,
   FnNode,
+  GroupingNode,
   LogicalNode,
   OrderNode,
   OverNode,
   QueryNode,
+  SliceNode,
 } from './ast.ts';
 import { ChunkBuilder, type Chunks } from './sql-chunks.ts';
 
@@ -22,7 +24,7 @@ type CompoundNode = Exclude<
 >;
 type StructuralNode = Exclude<
   CompoundNode,
-  Readonly<{ kind: 'star' | 'fn' | 'cast' | 'prefix' | 'postfix' | 'between' }>
+  Readonly<{ kind: 'star' | 'fn' | 'cast' | 'prefix' | 'postfix' | 'between' | 'case' }>
 >;
 
 /** Compiles expression nodes, ORDER BY items and WHERE clauses into chunks. */
@@ -134,6 +136,8 @@ export class ExpressionCompiler extends ChunkBuilder {
         return [...this.expression(node.expr), ` ${node.op}`];
       case 'between':
         return this.#between(node);
+      case 'case':
+        return this.#case(node);
       default:
         return this.#structural(node);
     }
@@ -149,9 +153,9 @@ export class ExpressionCompiler extends ChunkBuilder {
         return [...this.expression(node.expr), ` AS ${this.quote(node.alias)}`];
       case 'over':
       case 'filter':
+      case 'slice':
+      case 'grouping':
         return this.#aggregateClause(node);
-      case 'case':
-        return this.#case(node);
       case 'values':
         return ['VALUES ', ...this.rows(node.rows)];
       default:
@@ -159,10 +163,22 @@ export class ExpressionCompiler extends ChunkBuilder {
     }
   }
 
-  #aggregateClause(node: OverNode | FilterNode): Chunks {
-    return node.kind === 'over'
-      ? this.#over(node)
-      : [...this.expression(node.expr), ' FILTER (WHERE ', ...this.expression(node.where), ')'];
+  #aggregateClause(node: OverNode | FilterNode | SliceNode | GroupingNode): Chunks {
+    switch (node.kind) {
+      case 'over':
+        return this.#over(node);
+      case 'slice':
+        return this.#slice(node);
+      case 'grouping':
+        return [`${node.type} (`, ...this.exprList(node.items), ')'];
+      default:
+        return [
+          ...this.expression(node.expr),
+          ' FILTER (WHERE ',
+          ...this.expression(node.where),
+          ')',
+        ];
+    }
   }
 
   #binary(node: BinaryNode): Chunks {
@@ -182,8 +198,13 @@ export class ExpressionCompiler extends ChunkBuilder {
       `${node.name}(`,
       ...(node.distinct === true ? ['DISTINCT '] : []),
       ...this.exprList(node.args),
+      ...(node.orderBy === undefined ? [] : [' ORDER BY ', ...this.orderList(node.orderBy)]),
       ')',
     ];
+  }
+
+  #slice(node: SliceNode): Chunks {
+    return [...this.wrap(this.expression(node.expr)), `[${node.from ?? ''}:${node.to ?? ''}]`];
   }
 
   #between(node: BetweenNode): Chunks {
