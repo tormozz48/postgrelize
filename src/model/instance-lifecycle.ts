@@ -108,14 +108,15 @@ export class InstanceLifecycle {
     const { definition } = this.#services.registry.state(model);
     const state = InstanceState.of(instance);
     instance.isNewRecord = options.isNewRecord ?? true;
-    instance.dataValues = instance.isNewRecord ? this.#services.values.initial(definition) : {};
+    instance.dataValues = instance.isNewRecord
+      ? this.#services.values.initial(definition, values)
+      : {};
     instance._previousDataValues = {};
     const defined = Object.fromEntries(
       Object.entries(values).filter(
         ([key, value]) => value !== undefined || !(key in instance.dataValues),
       ),
     );
-    InstanceLifecycle.#dropGivenDefaults(instance, defined);
     state.includes = this.#assign(instance, model, defined, options);
     if (!instance.isNewRecord || options.raw === true) {
       instance._previousDataValues = { ...instance.dataValues };
@@ -184,18 +185,6 @@ export class InstanceLifecycle {
     InstanceState.of(instance).loadedIncludes = InstanceState.of(reloaded).loadedIncludes;
     InstanceState.of(instance).queried = InstanceState.of(reloaded).queried;
     return instance;
-  }
-
-  // like v6, a given value replaces its default and takes its place among the given values, which
-  // keeps the key order of `dataValues` (a set primary key is also read-only afterwards)
-  static #dropGivenDefaults(instance: AnyModel, given: Values): void {
-    // a row read from the database has no defaults, and this is the hot path of every finder
-    if (!instance.isNewRecord) {
-      return;
-    }
-    Object.keys(given)
-      .filter((key) => given[key] !== undefined)
-      .forEach((key) => delete (instance.dataValues as Values)[key]);
   }
 
   // v6 `reload` defaults `include` to the include the instance was loaded with.
