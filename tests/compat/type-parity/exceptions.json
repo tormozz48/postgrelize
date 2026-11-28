@@ -25,11 +25,6 @@
   },
   "typeNames": [
     {
-      "name": "ABSTRACT",
-      "category": "not-planned",
-      "note": "v6 declaration interface of a DataTypes member; postgrelize exposes DataType / DataTypeInput and the DataTypes factories instead"
-    },
-    {
       "name": "AbstractDataType",
       "category": "not-planned",
       "note": "v6 declaration interface of a DataTypes member; postgrelize exposes DataType / DataTypeInput and the DataTypes factories instead"
@@ -738,11 +733,6 @@
   "optionKeys": {
     "FindOptions": [
       {
-        "name": "groupedLimit",
-        "category": "internal",
-        "note": "undocumented v6 option of the include machinery"
-      },
-      {
         "name": "type",
         "category": "not-planned",
         "note": "finders do not take a query type; use sequelize.query"
@@ -774,11 +764,6 @@
       }
     ],
     "NonNullFindOptions": [
-      {
-        "name": "groupedLimit",
-        "category": "internal",
-        "note": "undocumented v6 option of the include machinery"
-      },
       {
         "name": "type",
         "category": "not-planned",
@@ -818,11 +803,6 @@
       }
     ],
     "FindAndCountOptions": [
-      {
-        "name": "groupedLimit",
-        "category": "internal",
-        "note": "undocumented v6 option of the include machinery"
-      },
       {
         "name": "type",
         "category": "not-planned",
@@ -872,11 +852,6 @@
       }
     ],
     "FindOrCreateOptions": [
-      {
-        "name": "groupedLimit",
-        "category": "internal",
-        "note": "undocumented v6 option of the include machinery"
-      },
       {
         "name": "type",
         "category": "not-planned",
@@ -939,11 +914,6 @@
       }
     ],
     "FindOrBuildOptions": [
-      {
-        "name": "groupedLimit",
-        "category": "internal",
-        "note": "undocumented v6 option of the include machinery"
-      },
       {
         "name": "type",
         "category": "not-planned",
