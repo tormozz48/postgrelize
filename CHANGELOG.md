@@ -48,6 +48,11 @@ Entries link the pull request and, for roadmap work, the stage name and the ADR 
 ### Fixed
 
 - `{ [Op.any]: col('tags') }` compares with the array column, like v6; the expression was bound as a value and the query failed. Differential test in `tests/compat/where-any-column.test.ts`. ([#353](https://github.com/tormozz48/postgrelize/pull/353))
+
+## [1.10.5] - 2026-11-28
+
+### Fixed
+
 - A generated foreign key of a model without a schema has the table name string as `references.model`, not `{ tableName }`, like v6. Differential test in `tests/compat/references-model-name.test.ts`. ([#347](https://github.com/tormozz48/postgrelize/pull/347))
 - `sequelize.options.define` assigned after construction applies to later definitions, and its `getterMethods`, `setterMethods` and `validate` are merged with the model's instead of being replaced. Differential test in `tests/compat/define-defaults-live.test.ts`. ([#348](https://github.com/tormozz48/postgrelize/pull/348))
 - `getXs` of `belongsToMany` runs one joined query instead of two and honours `joinTableAttributes`, `through.where` and `through.paranoid`, like v6. Differential test in `tests/compat/btm-getter-join.test.ts`. ([#350](https://github.com/tormozz48/postgrelize/pull/350))
@@ -728,7 +733,8 @@ First release: a PostgreSQL-only, Sequelize v6 drop-in ORM written in TypeScript
 - `QueryInterface`, `sync` / `drop` and constraints (M5, ADR-010). [#6](https://github.com/tormozz48/postgrelize/pull/6)
 
 [Unreleased]: https://github.com/tormozz48/postgrelize/compare/v1.11.0...HEAD
-[1.11.0]: https://github.com/tormozz48/postgrelize/compare/v1.10.4...v1.11.0
+[1.11.0]: https://github.com/tormozz48/postgrelize/compare/v1.10.5...v1.11.0
+[1.10.5]: https://github.com/tormozz48/postgrelize/compare/v1.10.4...v1.10.5
 [1.10.4]: https://github.com/tormozz48/postgrelize/compare/v1.10.3...v1.10.4
 [1.10.3]: https://github.com/tormozz48/postgrelize/compare/v1.10.2...v1.10.3
 [1.10.2]: https://github.com/tormozz48/postgrelize/compare/v1.10.1...v1.10.2
