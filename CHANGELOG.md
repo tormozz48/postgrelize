@@ -42,6 +42,12 @@ Entries link the pull request and, for roadmap work, the stage name and the ADR 
 
 - `silent` on `upsert`, `insert`, `insertFrom` and on `create` / `bulkCreate` with `onConflict`: an existing row keeps its `updatedAt` unless the values name it. **Behaviour change:** `silent: true` was ignored by `upsert` and by `onConflict` updates (Sequelize v6 ignores it in `upsert`). ([#356](https://github.com/tormozz48/postgrelize/pull/356))
 
+### Fixed
+
+- A generated foreign key of a model without a schema has the table name string as `references.model`, not `{ tableName }`, like v6. Differential test in `tests/compat/references-model-name.test.ts`. ([#347](https://github.com/tormozz48/postgrelize/pull/347))
+- `sequelize.options.define` assigned after construction applies to later definitions, and its `getterMethods`, `setterMethods` and `validate` are merged with the model's instead of being replaced. Differential test in `tests/compat/define-defaults-live.test.ts`. ([#348](https://github.com/tormozz48/postgrelize/pull/348))
+- `getXs` of `belongsToMany` runs one joined query instead of two and honours `joinTableAttributes`, `through.where` and `through.paranoid`, like v6. Differential test in `tests/compat/btm-getter-join.test.ts`. ([#350](https://github.com/tormozz48/postgrelize/pull/350))
+
 ## [1.10.4] - 2026-11-28
 
 ### Fixed
