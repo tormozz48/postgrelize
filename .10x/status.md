@@ -315,4 +315,4 @@ Tag `v1.3.0` on merge commit `afab89f` (PR #129), release.yml run 45052095979: c
 
 ## 1.12.0 prepared (2026-11-28, not released)
 
-- `caseWhen()`, `selectDistinct` (ADR-039) and the `Op.any` column fix, for the ddt migration. Version and changelog bumped in the feature PR; tagging needs the maintainer's approval.
+- `caseWhen()`, `selectDistinct` (ADR-039) and the `Op.any` column fix, for the ddt migration, plus relation `source` (#358) and `silent` on conflict updates (#356) from `main`. Version and changelog bumped in the feature PR; tagging needs the maintainer's approval.
