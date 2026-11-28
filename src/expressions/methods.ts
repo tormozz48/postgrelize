@@ -1,3 +1,4 @@
+import type { Aggregate, ExpressionResult } from './aggregate-expressions.ts';
 import { Cast, Col, Filter, Fn } from './call-expressions.ts';
 import { Excluded, Json, Where } from './condition-expressions.ts';
 import { SqlExpression, type SqlExpressionVisitor } from './expression.ts';
@@ -189,7 +190,8 @@ export const notExists = (subquery: Subquery): Exists => new Exists(subquery, tr
  * PostgreSQL returns `count` and integer `sum` as `bigint`, which reads back as a string.
  *
  * @postgrelize
- * @param aggregate - Aggregate call, e.g. `fn('sum', col('amount'))`.
+ * @param aggregate - Aggregate call, e.g. `fn('sum', col('amount'))` or {@link arrayAgg}, whose value
+ *   type the result keeps.
  * @param condition - Rows to aggregate.
  * @returns Expression usable in `attributes`, `having`, `order` and `where(...)`.
  * @example
@@ -201,8 +203,10 @@ export const notExists = (subquery: Subquery): Exists => new Exists(subquery, tr
  * });
  * ```
  */
-export const filter = (aggregate: Fn | Literal, condition: WhereOptions): Filter =>
-  new Filter(aggregate, condition);
+export const filter = <A extends Fn | Literal | Aggregate>(
+  aggregate: A,
+  condition: WhereOptions,
+): Filter<ExpressionResult<A>> => new Filter<ExpressionResult<A>>(aggregate, condition);
 
 /**
  * Window definition of {@link over}. PostgreSQL extension.
