@@ -210,7 +210,7 @@ export type WhereAttributeHash<T = any> = WhereAttributeShape<[T]> & {
 /**
  * `where` option of queries (Sequelize v6 `WhereOptions`).
  *
- * A condition is an object keyed by attribute (equality, `IN` for arrays, or operators), a list of conditions (`OR`), or an expression (`where()`, `literal()`, `fn()`, ...). Values are always bound parameters.
+ * A condition is an object keyed by attribute (equality, `IN` for arrays, or operators), a list of conditions (`OR`), or an expression (`where()`, `literal()`, `fn()`, ...). Values are bound parameters, except the string arguments of `fn()` and `Op.is` values, which are escaped literals as in v6.
  *
  * @see {@link Op}
  *

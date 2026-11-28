@@ -49,7 +49,7 @@ Instances cost allocation and change tracking; rows you do not need cost network
 <<< @/examples/performance.ts#read{ts}
 
 - `attributes` limits the columns PostgreSQL sends.
-- `raw: true` returns plain objects: no instance construction, getters or change tracking. It is about 3× faster than building instances for large reads.
+- `raw: true` returns plain objects: no instance construction, getters or change tracking. For large reads it skips most of the library overhead (see the table above); against a real database the gain is smaller.
 - `limit` / `offset`, or a cursor (`findEach`, see [Advanced queries](./advanced-queries)), keep result sets bounded.
 
 Let PostgreSQL aggregate:
@@ -71,7 +71,7 @@ One statement for many rows beats a loop of `create` calls by a wide margin, bec
 
 - Group dependent writes in one transaction ([Transactions](./transactions)): one `BEGIN`/`COMMIT` pair instead of one implicit transaction per statement.
 - Prefer `include` over a query per parent row. Joined `hasMany` and `belongsToMany` includes multiply result rows; for large hasMany collections use `separate: true` on the include (see [Associations](./associations)) or query the child model directly.
-- Large `Op.in` lists are cheap to build, but PostgreSQL limits a statement to 65 535 bound values; split larger lists or join against a `VALUES` list / subquery.
+- Large `Op.in` lists are cheap: above `inAsAnyThreshold` (100) a list is one array parameter, so the PostgreSQL limit of 65 535 bound values does not apply to it. The limit still applies to multi-row writes.
 
 ### Read replicas
 

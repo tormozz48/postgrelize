@@ -69,7 +69,7 @@ With `onConflict`, `upsert` resolves to `[instance, created]` with a real boolea
 
 ## RETURNING
 
-PostgreSQL returns written rows with `RETURNING`. Besides `create` and `save` (which always read the row back), postgrelize supports:
+PostgreSQL returns written rows with `RETURNING`. `create` and an inserting `save` read the row back; an updating `save` takes only generated columns and columns written from an expression (`fn`, `literal`) from the database, as in v6. postgrelize also supports:
 
 - `Model.update(values, { where, returning: true })` → `[count, instances]` (as in v6);
 - `Model.destroy({ where, returning: true })` → the deleted instances instead of a count (an extension).

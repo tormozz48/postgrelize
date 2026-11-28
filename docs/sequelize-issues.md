@@ -26,6 +26,12 @@ These fixes intentionally differ from Sequelize v6 ([ADR-016](https://github.com
 | —                                                             | `transaction({ isolationLevel })` accepts only `ISOLATION_LEVELS` values (v6 inserts it into SQL unchecked)                                                                             |
 | —                                                             | `bulkCreate({ ignoreDuplicates })` assigns returned rows to the records that were inserted (v6 mixes them up)                                                                           |
 | —                                                             | Nested `create` with a built instance as a child (`Post.create({ Comments: [Comment.build()] }, { include })`) saves and links it (v6 silently drops the child)                         |
+| —                                                             | `describeTable`, `showAllTables` and `tableExists` default to `current_schema()` (v6 uses `public`)                                                                                     |
+| —                                                             | `showIndex`, `showConstraint` and `getForeignKeysForTables` filter by schema; `showConstraint(table, name)` returns only that constraint                                                |
+| —                                                             | `quoteIdentifier` doubles an embedded `"` (v6 strips it)                                                                                                                                |
+| —                                                             | `findCreateFind` inside a transaction returns the row that won a race (v6 returns an unsaved instance with `created: true`)                                                             |
+| —                                                             | A NUL character in `replacements` throws (v6 changes the value)                                                                                                                         |
+| —                                                             | `connectionManager.getConnection({ type: 'read' })` reaches a replica (v6 only for `'SELECT'`)                                                                                          |
 
 ## Works correctly in postgrelize
 
@@ -103,5 +109,5 @@ These fixes intentionally differ from Sequelize v6 ([ADR-016](https://github.com
 - [#11288](https://github.com/sequelize/sequelize/issues/11288) ordering by an included hasMany column with `limit` (same SQL as v6).
 - [#12948](https://github.com/sequelize/sequelize/issues/12948) memory leak report: not reproduced.
 - [#11146](https://github.com/sequelize/sequelize/issues/11146) the same association included twice under one alias (`separate: false` and `separate: true`) is not merged or rejected.
-- v6 public names postgrelize lacks (statics such as `Sequelize.STRING` or the error classes, hook shorthands, some `Model` and `QueryInterface` methods) are tracked by a test against `sequelize@6` and listed in [API differences](./guide/migrating#api-differences); the list only shrinks.
+- The few v6 public names postgrelize lacks (other dialects, v6 internals and hooks it does not run) are tracked by a test against `sequelize@6` and listed in [API differences](./guide/migrating#api-differences); the list only shrinks.
 - Not implemented v6 options: `create({ ignoreDuplicates })`, named / shared `ENUM` types.

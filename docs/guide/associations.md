@@ -12,7 +12,7 @@ Notes on the example:
 - `foreignKey` sets the foreign key attribute; without it, v6 naming applies (`AuthorId` for `Author.hasMany(Post)`).
 - `through: 'PostTags'` creates the junction model automatically. Pass a model to add your own columns to the junction table.
 - `ForeignKey<number>` and `NonAttribute<...>` keep these fields out of the creation attributes.
-- The accessor methods exist at runtime; declare the ones you use with `declare` so TypeScript knows them. postgrelize does not export the v6 `HasManyGetAssociationsMixin`-style helper types, so write the signatures directly.
+- The accessor methods exist at runtime; declare the ones you use with `declare` so TypeScript knows them. The v6 helper types (`HasManyGetAssociationsMixin<T>`, `BelongsToSetAssociationMixin<T, K>`, ...) are exported for these declarations.
 
 The primary key of a junction model follows v6. Without a declared primary key the automatic `id` is dropped and the two foreign keys form a composite primary key. A junction model that declares its own primary key keeps it, and the two foreign keys get a unique key instead: name it with `uniqueKey`, or allow repeated links with `through: { model, unique: false }`.
 

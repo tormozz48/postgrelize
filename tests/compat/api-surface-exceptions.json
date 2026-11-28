@@ -76,7 +76,7 @@
     {
       "name": "afterDefine",
       "category": "not-planned",
-      "note": "This hook is accepted by addHook but never run by postgrelize, so no named adder is provided"
+      "note": "Runs when added with addHook; no named adder is provided on the instance"
     },
     {
       "name": "afterDisconnect",
@@ -86,7 +86,7 @@
     {
       "name": "afterInit",
       "category": "not-planned",
-      "note": "This hook is accepted by addHook but never run by postgrelize, so no named adder is provided"
+      "note": "Runs only as a static Sequelize hook; no named adder is provided on the instance"
     },
     {
       "name": "afterQuery",
@@ -101,7 +101,7 @@
     {
       "name": "beforeDefine",
       "category": "not-planned",
-      "note": "This hook is accepted by addHook but never run by postgrelize, so no named adder is provided"
+      "note": "Runs when added with addHook; no named adder is provided on the instance"
     },
     {
       "name": "beforeDisconnect",
@@ -111,7 +111,7 @@
     {
       "name": "beforeInit",
       "category": "not-planned",
-      "note": "This hook is accepted by addHook but never run by postgrelize, so no named adder is provided"
+      "note": "Runs only as a static Sequelize hook; no named adder is provided on the instance"
     },
     {
       "name": "beforeQuery",

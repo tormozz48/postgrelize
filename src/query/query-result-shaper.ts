@@ -93,7 +93,7 @@ export type QueryOptions = QueryOptionsBase &
   Readonly<{
     /** Shapes the result; default `RAW`. */
     type?: QueryType;
-    /** Values for `?` / `:name` placeholders; bound as parameters. */
+    /** Values for `?` / `:name` placeholders; written into the SQL text as escaped literals, as in v6. */
     replacements?: Replacements;
     /** Values for `$1` / `$name` placeholders. */
     bind?: BindParameters;

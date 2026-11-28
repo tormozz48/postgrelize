@@ -33,19 +33,21 @@ Models can also be declared with decorators (`@Table`, `@Column`, `@HasMany`, â€
 
 <<< @/examples/models.ts#use{ts}
 
-Instances track changes as in v6: `changed()`, `previous()`, `save()` writes only changed attributes, `reload()` reads the row again, and `toJSON()` returns plain values. Like v6, an attribute that was assigned a different value stays in `changed()` even when you set it back to the stored value.
+Instances track changes as in v6: `changed()`, `previous()`, `save()` writes only changed attributes, `reload()` reads the row again, `set()` and `update()` ignore a primary key that is already set, the timestamps and the version (as in v6), and `toJSON()` returns plain values. Like v6, an attribute that was assigned a different value stays in `changed()` even when you set it back to the stored value.
 
 `create` and `bulkCreate` accept `fields` to restrict which attributes are written. As in v6, the timestamps (`createdAt`, `updatedAt`), the version attribute and primary keys with a default are added to the list for you:
 
 <<< @/examples/models.ts#fields{ts}
 
-`Model.schema(name)` returns a copy of the model whose queries target another PostgreSQL schema, e.g. one per tenant. `getTableName()` of the copy returns `{ tableName, schema, delimiter }`; the copy keeps the scope selection of the model it was made from, and `unscoped()` / `scope()` work on it. Hooks, scopes and associations are copied when `schema()` is called; later changes to the original are not seen by the copy.
+`Model.schema(name)` returns a copy of the model whose queries target another PostgreSQL schema, e.g. one per tenant. `getTableName()` of the copy returns `{ tableName, schema, delimiter }`; the copy keeps the scope selection of the model it was made from, and `unscoped()` / `scope()` work on it. Hooks and scopes are copied when `schema()` is called. As in v6, associations declared on the original afterwards (with their foreign keys) reach the copy.
 
 <<< @/examples/models.ts#schema{ts}
 
+`update` also takes one key and value (`user.update('name', 'Ada')`), and `Model.update` and `instance.update` accept `fn`, `col` and `literal` values. The v6 model helpers `describe`, `dropSchema`, `getAssociations`, `getAssociationForAlias`, `hasAlias`, `removeAttribute`, `refreshAttributes`, `findCreateFind`, `equalsOneOf` and `setAttributes` exist too; see the [API reference](/api/).
+
 ## Data types
 
-`DataTypes` contains the Sequelize v6 types that PostgreSQL supports:
+`DataTypes` contains the Sequelize v6 types that PostgreSQL supports. As in v6, a type has `options` and `toSql()`, `DataTypes.ABSTRACT` is the base class of all types (for `instanceof`), and the `DataTypes.<Name>DataType` interfaces are exported for TypeScript.
 
 | Category       | Types                                                                                                                                             |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |

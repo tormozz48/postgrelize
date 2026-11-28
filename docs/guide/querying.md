@@ -27,7 +27,7 @@ PostgreSQL additions and fixes (<Ext /> marks what v6 does not have):
 - `Op.hasKey`, `Op.hasAnyKeys`, `Op.hasAllKeys` map to the jsonb `?`, `?|` and `?&` operators; they also work on nested JSON paths.
 - <Ext /> `{ [Op.any]: [1, 3] }` is shorthand for `= ANY($1)` with one array parameter.
 - `{ [Op.any]: col('tags') }` compares with the elements of an array column, as in v6.
-- `IN` lists with 100 or more values are sent as `= ANY($1)` with a single array parameter instead of one parameter per value. Change the threshold with the `inAsAnyThreshold` constructor option.
+- `IN` lists with more than 100 values are sent as `= ANY($1)` with a single array parameter instead of one parameter per value. Change the threshold with the `inAsAnyThreshold` constructor option.
 
 <<< @/examples/querying.ts#any-list{ts}
 
@@ -67,13 +67,15 @@ PostgreSQL operators that Sequelize v6 leaves to `literal()` have first-class `O
 
 `findOne`, `findByPk`, `findOrCreate`, `findOrBuild` and `findAndCountAll` behave as in v6. Pass `rejectOnEmpty: true` to throw `EmptyResultError` instead of returning `null`. `raw: true` returns plain objects, and `nest: true` turns dotted keys into nested objects.
 
+The v6 `groupedLimit` option of `findAll` returns at most `limit` rows for each of `values` (grouped `on` a column or a `belongsToMany` association), and `tableAs` renames the alias of the main table.
+
 ## Aggregates and expressions
 
 <<< @/examples/querying.ts#aggregates{ts}
 
 `count`, `sum`, `min`, `max` and `aggregate` accept the same `where` as finders; `aggregate` and the helpers convert the result to the type of the attribute (`FLOAT` for `'*'`), `dataType` overrides that, and `plain: false` returns the raw rows with the driver's strings (like v6); `count` also takes `distinct`, `col` and `group`. `increment` and `decrement` work on the model and on instances; on the model they need a `where` (or a scope that has one) and reject with an `AssertionError` otherwise, and `where: {}` changes every row.
 
-Build SQL expressions with `fn`, `col`, `literal`, `cast`, `json` and `where`. Values inside them are bound parameters; identifiers are quoted. Use `literal` only with trusted SQL text.
+Build SQL expressions with `fn`, `col`, `literal`, `cast`, `json` and `where`. Values compared through `where` are bound parameters and identifiers are quoted. String arguments of `fn` are written into the SQL text as escaped literals, as in v6 (see [Security](/security)). `literal` text is inserted unchanged: use it only with trusted SQL.
 
 ## Scopes
 

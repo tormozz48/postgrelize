@@ -37,5 +37,5 @@ features:
   - title: Fixes Sequelize bugs
     details: Dozens of open Sequelize issues on PostgreSQL work correctly here; each fix has a regression test.
   - title: Safe and typed
-    details: Values are always bound parameters, identifiers quoted, operators allow-listed. Strict TypeScript with documentation on every export.
+    details: Values bound or safely escaped, identifiers quoted, operators allow-listed. Strict TypeScript with documentation on every export.
 ---
