@@ -38,6 +38,8 @@ Entries link the pull request and, for roadmap work, the stage name and the ADR 
 
 ## [Unreleased]
 
+## [1.15.0] - 2026-11-28
+
 ### Added
 
 - `sequelize.select()` and `sequelize.subquery()` run or embed a SELECT without a model, over `unnest`, `generate_series`, jsonb functions, `VALUES`, subqueries and `LATERAL` ([#360](https://github.com/tormozz48/postgrelize/pull/360), ADR-042).
@@ -760,7 +762,8 @@ First release: a PostgreSQL-only, Sequelize v6 drop-in ORM written in TypeScript
 - Associations and eager loading with `include` (M4, ADR-009). [#5](https://github.com/tormozz48/postgrelize/pull/5)
 - `QueryInterface`, `sync` / `drop` and constraints (M5, ADR-010). [#6](https://github.com/tormozz48/postgrelize/pull/6)
 
-[Unreleased]: https://github.com/tormozz48/postgrelize/compare/v1.14.0...HEAD
+[Unreleased]: https://github.com/tormozz48/postgrelize/compare/v1.15.0...HEAD
+[1.15.0]: https://github.com/tormozz48/postgrelize/compare/v1.14.0...v1.15.0
 [1.14.0]: https://github.com/tormozz48/postgrelize/compare/v1.13.0...v1.14.0
 [1.13.0]: https://github.com/tormozz48/postgrelize/compare/v1.12.0...v1.13.0
 [1.12.0]: https://github.com/tormozz48/postgrelize/compare/v1.11.0...v1.12.0
