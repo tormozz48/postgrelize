@@ -1,6 +1,7 @@
 import type {
   BetweenNode,
   BinaryNode,
+  CaseNode,
   ExprNode,
   FilterNode,
   FnNode,
@@ -23,7 +24,7 @@ type CompoundNode = Exclude<
 >;
 type StructuralNode = Exclude<
   CompoundNode,
-  Readonly<{ kind: 'star' | 'fn' | 'cast' | 'prefix' | 'postfix' | 'between' }>
+  Readonly<{ kind: 'star' | 'fn' | 'cast' | 'prefix' | 'postfix' | 'between' | 'case' }>
 >;
 
 /** Compiles expression nodes, ORDER BY items and WHERE clauses into chunks. */
@@ -135,6 +136,8 @@ export class ExpressionCompiler extends ChunkBuilder {
         return [...this.expression(node.expr), ` ${node.op}`];
       case 'between':
         return this.#between(node);
+      case 'case':
+        return this.#case(node);
       default:
         return this.#structural(node);
     }
@@ -211,6 +214,20 @@ export class ExpressionCompiler extends ChunkBuilder {
       ...this.expression(node.low),
       ' AND ',
       ...this.expression(node.high),
+    ];
+  }
+
+  #case(node: CaseNode): Chunks {
+    return [
+      'CASE',
+      ...node.branches.flatMap((branch) => [
+        ' WHEN ',
+        ...this.expression(branch.when),
+        ' THEN ',
+        ...this.expression(branch.result),
+      ]),
+      ...(node.otherwise === undefined ? [] : [' ELSE ', ...this.expression(node.otherwise)]),
+      ' END',
     ];
   }
 
