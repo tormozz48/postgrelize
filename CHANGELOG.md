@@ -42,6 +42,8 @@ Entries link the pull request and, for roadmap work, the stage name and the ADR 
 
 - Ordered aggregates `arrayAgg`, `stringAgg`, `jsonbAgg` (`distinct`, `orderBy`), `arraySlice`, and `rollup`, `cube`, `groupingSets`, `grouping` for finders and `Model.subquery`, with `ExpressionResult` for the value types; PostgreSQL extensions. [ADR-039](https://github.com/tormozz48/postgrelize/blob/main/.10x/adrs/039-aggregate-and-grouping-expressions.md). ([#352](https://github.com/tormozz48/postgrelize/pull/352))
 
+## [1.10.5] - 2026-11-28
+
 ### Fixed
 
 - A generated foreign key of a model without a schema has the table name string as `references.model`, not `{ tableName }`, like v6. Differential test in `tests/compat/references-model-name.test.ts`. ([#347](https://github.com/tormozz48/postgrelize/pull/347))
@@ -723,7 +725,8 @@ First release: a PostgreSQL-only, Sequelize v6 drop-in ORM written in TypeScript
 - Associations and eager loading with `include` (M4, ADR-009). [#5](https://github.com/tormozz48/postgrelize/pull/5)
 - `QueryInterface`, `sync` / `drop` and constraints (M5, ADR-010). [#6](https://github.com/tormozz48/postgrelize/pull/6)
 
-[Unreleased]: https://github.com/tormozz48/postgrelize/compare/v1.10.4...HEAD
+[Unreleased]: https://github.com/tormozz48/postgrelize/compare/v1.10.5...HEAD
+[1.10.5]: https://github.com/tormozz48/postgrelize/compare/v1.10.4...v1.10.5
 [1.10.4]: https://github.com/tormozz48/postgrelize/compare/v1.10.3...v1.10.4
 [1.10.3]: https://github.com/tormozz48/postgrelize/compare/v1.10.2...v1.10.3
 [1.10.2]: https://github.com/tormozz48/postgrelize/compare/v1.10.1...v1.10.2
