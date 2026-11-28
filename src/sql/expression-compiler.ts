@@ -3,6 +3,7 @@ import type {
   BinaryNode,
   CaseNode,
   ExprNode,
+  FilterNode,
   FnNode,
   LogicalNode,
   OrderNode,
@@ -147,7 +148,8 @@ export class ExpressionCompiler extends ChunkBuilder {
       case 'alias':
         return [...this.expression(node.expr), ` AS ${this.quote(node.alias)}`];
       case 'over':
-        return this.#over(node);
+      case 'filter':
+        return this.#aggregateClause(node);
       case 'case':
         return this.#case(node);
       case 'values':
@@ -155,6 +157,12 @@ export class ExpressionCompiler extends ChunkBuilder {
       default:
         return this.unexpected(node);
     }
+  }
+
+  #aggregateClause(node: OverNode | FilterNode): Chunks {
+    return node.kind === 'over'
+      ? this.#over(node)
+      : [...this.expression(node.expr), ' FILTER (WHERE ', ...this.expression(node.where), ')'];
   }
 
   #binary(node: BinaryNode): Chunks {

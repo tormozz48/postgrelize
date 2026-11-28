@@ -37,6 +37,7 @@ export type CaseNode = Readonly<{
   branches: readonly Readonly<{ when: ExprNode; result: ExprNode }>[];
   otherwise?: ExprNode;
 }>;
+export type FilterNode = Readonly<{ kind: 'filter'; expr: ExprNode; where: ExprNode }>;
 export type ValuesNode = Readonly<{ kind: 'values'; rows: readonly (readonly ExprNode[])[] }>;
 
 export type ExprNode =
@@ -57,7 +58,8 @@ export type ExprNode =
   | AliasNode
   | ValuesNode
   | CaseNode
-  | OverNode;
+  | OverNode
+  | FilterNode;
 
 export type OrderNode = Readonly<{
   expr: ExprNode;
