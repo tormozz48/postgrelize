@@ -40,8 +40,9 @@ Entries link the pull request and, for roadmap work, the stage name and the ADR 
 
 ### Added
 
-- `transaction.advisoryLock(key1, key2)` and `tryAdvisoryLock(key1, key2)` take the `int4` pair lock without hashing; `{ session: true }` takes a session-level lock, released by `advisoryUnlock` or when the outermost transaction ends. One-key locks are unchanged. ADR-039. ([#355](https://github.com/tormozz48/postgrelize/pull/355))
-- `lock.of` accepts table aliases and lists (`FOR UPDATE OF "Doc", "lines->notes"`), and `lock.skipOrderGuard` marks a lock for application lock-ordering hooks. ADR-039. ([#355](https://github.com/tormozz48/postgrelize/pull/355))
+- Ordered aggregates `arrayAgg`, `stringAgg`, `jsonbAgg` (`distinct`, `orderBy`), `arraySlice`, and `rollup`, `cube`, `groupingSets`, `grouping` for finders and `Model.subquery`, with `ExpressionResult` for the value types; `filter()` accepts the ordered aggregates; PostgreSQL extensions. [ADR-039](https://github.com/tormozz48/postgrelize/blob/main/.10x/adrs/039-aggregate-and-grouping-expressions.md). ([#352](https://github.com/tormozz48/postgrelize/pull/352))
+- `transaction.advisoryLock(key1, key2)` and `tryAdvisoryLock(key1, key2)` take the `int4` pair lock without hashing; `{ session: true }` takes a session-level lock, released by `advisoryUnlock` or when the outermost transaction ends. One-key locks are unchanged. ADR-040. ([#355](https://github.com/tormozz48/postgrelize/pull/355))
+- `lock.of` accepts table aliases and lists (`FOR UPDATE OF "Doc", "lines->notes"`), and `lock.skipOrderGuard` marks a lock for application lock-ordering hooks. ADR-040. ([#355](https://github.com/tormozz48/postgrelize/pull/355))
 
 ## [1.12.0] - 2026-11-28
 

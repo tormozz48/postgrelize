@@ -1,4 +1,5 @@
 import type { WhereOptions } from '../model/where-options.ts';
+import type { Aggregate } from './aggregate-expressions.ts';
 import { SqlExpression, type SqlExpressionVisitor } from './expression.ts';
 import type { Literal } from './methods.ts';
 
@@ -107,11 +108,13 @@ export class Cast extends SqlExpression {
 }
 
 /** Aggregate restricted to the rows that match a condition, `aggregate FILTER (WHERE ...)`. Created by {@link filter}. */
-export class Filter extends SqlExpression {
+export class Filter<T = unknown> extends SqlExpression {
   /** @internal */
   static override readonly kind = 'Filter';
+  /** Type of the result; exists only for the compiler, never set at run time. */
+  declare readonly resultType?: T;
   /** Aggregate call, e.g. `fn('count', col('*'))`. */
-  readonly aggregate: Fn | Literal;
+  readonly aggregate: Fn | Literal | Aggregate;
   /** Condition a row must match to be aggregated. */
   readonly where: WhereOptions;
 
@@ -119,7 +122,7 @@ export class Filter extends SqlExpression {
    * @param aggregate - Aggregate call.
    * @param where - Condition.
    */
-  constructor(aggregate: Fn | Literal, where: WhereOptions) {
+  constructor(aggregate: Fn | Literal | Aggregate, where: WhereOptions) {
     super();
     this.aggregate = aggregate;
     this.where = where;
