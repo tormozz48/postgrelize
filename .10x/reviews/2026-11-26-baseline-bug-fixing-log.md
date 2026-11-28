@@ -2,7 +2,7 @@
 
 Causes of `scripts/v6-suite/baseline.json` marked `bug` (116 after 1.9.5), fixed one by one. The fix PRs are independent of each other and carry no `CHANGELOG.md` or `baseline.json` change; the changelog lines and the baseline shrink went in one PR per release group (1.9.6 to 1.9.10, 1.9.12 to 1.9.16, 1.9.18 to 1.9.21).
 
-Fixed: 121. Open: 5 (includes causes found while fixing).
+Fixed: 124. Open: 2 (includes causes found while fixing).
 
 ## Fixed
 
@@ -129,13 +129,13 @@ Fixed: 121. Open: 5 (includes causes found while fixing).
 | `B-datavalues-key-order` | cosmetic | [#344](https://github.com/tormozz48/postgrelize/pull/344) |
 | `D-define-tinyint-warn` | cosmetic | [#346](https://github.com/tormozz48/postgrelize/pull/346) |
 | `D-getattributes-shape` | cosmetic | [#349](https://github.com/tormozz48/postgrelize/pull/349) |
+| `A-references-model-object` | cosmetic | [#347](https://github.com/tormozz48/postgrelize/pull/347) |
+| `C-options-define-late` | cosmetic | [#348](https://github.com/tormozz48/postgrelize/pull/348) |
+| `D-btm-getter-two-queries` | cosmetic | [#350](https://github.com/tormozz48/postgrelize/pull/350) |
 
 ## Not fixed
 
 | cause | risk | note |
 | --- | --- | --- |
-| `A-references-model-object` | cosmetic | Generated FK attribute has references.model = {tableName} object, v6 has the plain table name string (getTableName()). |
 | `C-datatypes-abstract` | cosmetic | DataTypes.ABSTRACT export missing (typed in v6), so `instanceof DataTypes.ABSTRACT` throws. |
-| `C-options-define-late` | cosmetic | Mutating sequelize.options.define (global getter/setter methods) after construction has no effect for later define(); postgrelize snapshots it. |
-| `D-btm-getter-two-queries` | cosmetic | belongsToMany getter runs two queries (junction, then target) where v6 runs one join, so SQL seen by logging differs |
 | `D-grouped-limit-option` | wrong-result | The undocumented v6 findAll option groupedLimit is not supported and is ignored; these tests were not reached before. |
