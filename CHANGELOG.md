@@ -43,6 +43,8 @@ Entries link the pull request and, for roadmap work, the stage name and the ADR 
 - `transaction.advisoryLock(key1, key2)` and `tryAdvisoryLock(key1, key2)` take the `int4` pair lock without hashing; `{ session: true }` takes a session-level lock, released by `advisoryUnlock` or when the outermost transaction ends. One-key locks are unchanged. ADR-039. ([#355](https://github.com/tormozz48/postgrelize/pull/355))
 - `lock.of` accepts table aliases and lists (`FOR UPDATE OF "Doc", "lines->notes"`), and `lock.skipOrderGuard` marks a lock for application lock-ordering hooks. ADR-039. ([#355](https://github.com/tormozz48/postgrelize/pull/355))
 
+## [1.10.4] - 2026-11-28
+
 ### Fixed
 
 - A value given to `build` / `create` takes its own place in `dataValues` instead of the position of the attribute default it replaces, so `toJSON()` has the key order of v6. Differential test in `tests/compat/data-values-order.test.ts`. ([#344](https://github.com/tormozz48/postgrelize/pull/344))
@@ -716,7 +718,8 @@ First release: a PostgreSQL-only, Sequelize v6 drop-in ORM written in TypeScript
 - Associations and eager loading with `include` (M4, ADR-009). [#5](https://github.com/tormozz48/postgrelize/pull/5)
 - `QueryInterface`, `sync` / `drop` and constraints (M5, ADR-010). [#6](https://github.com/tormozz48/postgrelize/pull/6)
 
-[Unreleased]: https://github.com/tormozz48/postgrelize/compare/v1.10.3...HEAD
+[Unreleased]: https://github.com/tormozz48/postgrelize/compare/v1.10.4...HEAD
+[1.10.4]: https://github.com/tormozz48/postgrelize/compare/v1.10.3...v1.10.4
 [1.10.3]: https://github.com/tormozz48/postgrelize/compare/v1.10.2...v1.10.3
 [1.10.2]: https://github.com/tormozz48/postgrelize/compare/v1.10.1...v1.10.2
 [1.10.1]: https://github.com/tormozz48/postgrelize/compare/v1.10.0...v1.10.1
