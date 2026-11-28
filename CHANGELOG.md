@@ -42,6 +42,12 @@ Entries link the pull request and, for roadmap work, the stage name and the ADR 
 
 - `transaction.advisoryLock(key1, key2)` and `tryAdvisoryLock(key1, key2)` take the `int4` pair lock without hashing; `{ session: true }` takes a session-level lock, released by `advisoryUnlock` or when the outermost transaction ends. One-key locks are unchanged. ADR-039. ([#355](https://github.com/tormozz48/postgrelize/pull/355))
 - `lock.of` accepts table aliases and lists (`FOR UPDATE OF "Doc", "lines->notes"`), and `lock.skipOrderGuard` marks a lock for application lock-ordering hooks. ADR-039. ([#355](https://github.com/tormozz48/postgrelize/pull/355))
+
+## [1.11.0] - 2026-11-28
+
+### Added
+
+- `filter(aggregate, where)` writes the aggregate `FILTER (WHERE …)` clause in `attributes`, `having`, `order` and `where(...)`, also inside `over()`. ([#351](https://github.com/tormozz48/postgrelize/pull/351))
 - The v6 `findAll` option `groupedLimit` (it was ignored and returned every row): at most `limit` rows for each of `values`. Differential test in `tests/compat/grouped-limit.test.ts`. ([#343](https://github.com/tormozz48/postgrelize/pull/343))
 - `DataTypes.ABSTRACT` (also `ABSTRACT` and `Sequelize.ABSTRACT`) exists, so `instanceof DataTypes.ABSTRACT` no longer throws. Differential test in `tests/compat/datatypes-abstract.test.ts`. ([#345](https://github.com/tormozz48/postgrelize/pull/345))
 
@@ -728,7 +734,8 @@ First release: a PostgreSQL-only, Sequelize v6 drop-in ORM written in TypeScript
 - Associations and eager loading with `include` (M4, ADR-009). [#5](https://github.com/tormozz48/postgrelize/pull/5)
 - `QueryInterface`, `sync` / `drop` and constraints (M5, ADR-010). [#6](https://github.com/tormozz48/postgrelize/pull/6)
 
-[Unreleased]: https://github.com/tormozz48/postgrelize/compare/v1.10.5...HEAD
+[Unreleased]: https://github.com/tormozz48/postgrelize/compare/v1.11.0...HEAD
+[1.11.0]: https://github.com/tormozz48/postgrelize/compare/v1.10.5...v1.11.0
 [1.10.5]: https://github.com/tormozz48/postgrelize/compare/v1.10.4...v1.10.5
 [1.10.4]: https://github.com/tormozz48/postgrelize/compare/v1.10.3...v1.10.4
 [1.10.3]: https://github.com/tormozz48/postgrelize/compare/v1.10.2...v1.10.3
