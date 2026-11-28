@@ -44,6 +44,8 @@ Entries link the pull request and, for roadmap work, the stage name and the ADR 
 
 - `caseWhen().when(condition, value).else(value)`: `CASE` expressions for `attributes`, `where`, `order`, `group` and `having`. PostgreSQL extension, ADR-039. ([#353](https://github.com/tormozz48/postgrelize/pull/353))
 - `selectDistinct: true` on finders and `Model.subquery`: `SELECT DISTINCT`. The v6 `distinct` option of `count` is unchanged. ADR-039. ([#353](https://github.com/tormozz48/postgrelize/pull/353))
+- The v6 `findAll` option `groupedLimit` (it was ignored and returned every row): at most `limit` rows for each of `values`. Differential test in `tests/compat/grouped-limit.test.ts`. ([#343](https://github.com/tormozz48/postgrelize/pull/343))
+- `DataTypes.ABSTRACT` (also `ABSTRACT` and `Sequelize.ABSTRACT`) exists, so `instanceof DataTypes.ABSTRACT` no longer throws. Differential test in `tests/compat/datatypes-abstract.test.ts`. ([#345](https://github.com/tormozz48/postgrelize/pull/345))
 
 ### Fixed
 

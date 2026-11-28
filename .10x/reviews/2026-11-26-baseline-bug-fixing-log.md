@@ -2,7 +2,7 @@
 
 Causes of `scripts/v6-suite/baseline.json` marked `bug` (116 after 1.9.5), fixed one by one. The fix PRs are independent of each other and carry no `CHANGELOG.md` or `baseline.json` change; the changelog lines and the baseline shrink went in one PR per release group (1.9.6 to 1.9.10, 1.9.12 to 1.9.16, 1.9.18 to 1.9.21).
 
-Fixed: 124. Open: 2 (includes causes found while fixing).
+Fixed: 126. Open: 0 (includes causes found while fixing).
 
 ## Fixed
 
@@ -132,10 +132,10 @@ Fixed: 124. Open: 2 (includes causes found while fixing).
 | `A-references-model-object` | cosmetic | [#347](https://github.com/tormozz48/postgrelize/pull/347) |
 | `C-options-define-late` | cosmetic | [#348](https://github.com/tormozz48/postgrelize/pull/348) |
 | `D-btm-getter-two-queries` | cosmetic | [#350](https://github.com/tormozz48/postgrelize/pull/350) |
+| `D-grouped-limit-option` | wrong-result | [#343](https://github.com/tormozz48/postgrelize/pull/343) |
+| `C-datatypes-abstract` | cosmetic | [#345](https://github.com/tormozz48/postgrelize/pull/345) |
 
 ## Not fixed
 
 | cause | risk | note |
 | --- | --- | --- |
-| `C-datatypes-abstract` | cosmetic | DataTypes.ABSTRACT export missing (typed in v6), so `instanceof DataTypes.ABSTRACT` throws. |
-| `D-grouped-limit-option` | wrong-result | The undocumented v6 findAll option groupedLimit is not supported and is ignored; these tests were not reached before. |
