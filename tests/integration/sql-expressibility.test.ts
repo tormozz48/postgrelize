@@ -76,36 +76,36 @@ const plan = async (sequelize: Sequelize, { sql, bind }: Logged): Promise<string
     return (rows as { 'QUERY PLAN': string }[]).map((row) => row['QUERY PLAN']).join('\n');
   });
 
-describe('ordered-set aggregates', () => {
-  const setup = async (schema: string) => {
-    const statements: Logged[] = [];
-    const sequelize = connect(schema, statements);
-    const Ticket = sequelize.define(
-      'Ticket',
-      {
-        kind: DataTypes.TEXT,
-        businessHours: DataTypes.DOUBLE,
-        isEndedByPerson: DataTypes.BOOLEAN,
-      },
-      { tableName: 'tickets', timestamps: false },
-    );
-    await sequelize.sync();
-    await Ticket.bulkCreate([
-      { kind: 'sorting', businessHours: 1, isEndedByPerson: true },
-      { kind: 'sorting', businessHours: 2, isEndedByPerson: true },
-      { kind: 'sorting', businessHours: 10, isEndedByPerson: true },
-      { kind: 'sorting', businessHours: 4, isEndedByPerson: true },
-      { kind: 'sorting', businessHours: 100, isEndedByPerson: false },
-      { kind: 'review', businessHours: 3, isEndedByPerson: true },
-      { kind: 'review', businessHours: 3, isEndedByPerson: false },
-      { kind: 'review', businessHours: 8, isEndedByPerson: false },
-    ]);
-    return { sequelize, Ticket, statements };
-  };
+const setupTickets = async (schema: string) => {
+  const statements: Logged[] = [];
+  const sequelize = connect(schema, statements);
+  const Ticket = sequelize.define(
+    'Ticket',
+    {
+      kind: DataTypes.TEXT,
+      businessHours: DataTypes.DOUBLE,
+      isEndedByPerson: DataTypes.BOOLEAN,
+    },
+    { tableName: 'tickets', timestamps: false },
+  );
+  await sequelize.sync();
+  await Ticket.bulkCreate([
+    { kind: 'sorting', businessHours: 1, isEndedByPerson: true },
+    { kind: 'sorting', businessHours: 2, isEndedByPerson: true },
+    { kind: 'sorting', businessHours: 10, isEndedByPerson: true },
+    { kind: 'sorting', businessHours: 4, isEndedByPerson: true },
+    { kind: 'sorting', businessHours: 100, isEndedByPerson: false },
+    { kind: 'review', businessHours: 3, isEndedByPerson: true },
+    { kind: 'review', businessHours: 3, isEndedByPerson: false },
+    { kind: 'review', businessHours: 8, isEndedByPerson: false },
+  ]);
+  return { sequelize, Ticket, statements };
+};
 
+describe('ordered-set aggregates', () => {
   it('matches the raw WITHIN GROUP ... FILTER statement with grouping sets', () =>
     withSchema(async ({ schema }) => {
-      const { sequelize, statements } = await setup(schema);
+      const { sequelize, statements } = await setupTickets(schema);
       const expected = await sequelize.query(
         `SELECT c."kind",
            percentile_cont(0.5) WITHIN GROUP (ORDER BY c."businessHours")
@@ -147,7 +147,7 @@ describe('ordered-set aggregates', () => {
 
   it('selects through a model finder, cast to numeric', () =>
     withSchema(async ({ schema }) => {
-      const { Ticket } = await setup(schema);
+      const { Ticket } = await setupTickets(schema);
       const rows = await Ticket.findAll({
         attributes: ['kind', [cast(percentileCont(0.25, 'businessHours'), 'numeric(10,2)'), 'q1']],
         group: ['kind'],
@@ -162,37 +162,48 @@ describe('ordered-set aggregates', () => {
 
   it('leaves the fraction range to PostgreSQL', () =>
     withSchema(async ({ schema }) => {
-      const { Ticket } = await setup(schema);
+      const { Ticket } = await setupTickets(schema);
       await expect(
         Ticket.findAll({ attributes: [[percentileCont(1.5, 'businessHours'), 'p']], raw: true }),
       ).rejects.toThrow('percentile value 1.5 is not between 0 and 1');
     }));
 });
 
+const raw = async (sequelize: Sequelize, transaction: Transaction, call: string) =>
+  (
+    await sequelize.query<{ ok: boolean }>(`SELECT ${call} AS ok`, {
+      transaction,
+      type: 'SELECT',
+      plain: true,
+    })
+  )?.ok;
+
+const twoTransactions = async (
+  sequelize: Sequelize,
+  body: (holder: Transaction, other: Transaction) => Promise<void>,
+): Promise<void> => {
+  const holder = await sequelize.transaction();
+  const other = await sequelize.transaction();
+  try {
+    await body(holder, other);
+  } finally {
+    await other.rollback();
+    await holder.rollback();
+  }
+};
+
+// Replaced by the promise's own resolver; Node 20 has no `Promise.withResolvers`.
+const unresolved = (): void => {};
+
+const signal = (): { promise: Promise<void>; resolve: () => void } => {
+  let resolve = unresolved;
+  const promise = new Promise<void>((done) => {
+    resolve = done;
+  });
+  return { promise, resolve };
+};
+
 describe('hashtext advisory lock keys', () => {
-  const raw = async (sequelize: Sequelize, transaction: Transaction, call: string) =>
-    (
-      await sequelize.query<{ ok: boolean }>(`SELECT ${call} AS ok`, {
-        transaction,
-        type: 'SELECT',
-        plain: true,
-      })
-    )?.ok;
-
-  const twoTransactions = async (
-    sequelize: Sequelize,
-    body: (holder: Transaction, other: Transaction) => Promise<void>,
-  ): Promise<void> => {
-    const holder = await sequelize.transaction();
-    const other = await sequelize.transaction();
-    try {
-      await body(holder, other);
-    } finally {
-      await other.rollback();
-      await holder.rollback();
-    }
-  };
-
   it('takes the lock of pg_advisory_xact_lock(hashtext(...))', () =>
     withSchema(async ({ schema }) => {
       const sequelize = connect(schema);
@@ -252,24 +263,18 @@ describe('hashtext advisory lock keys', () => {
     withSchema(async ({ schema }) => {
       const sequelize = connect(schema);
       const order: string[] = [];
-      let release: () => void = () => {};
-      const held = new Promise<void>((resolve) => {
-        release = resolve;
-      });
-      let locked: () => void = () => {};
-      const isLocked = new Promise<void>((resolve) => {
-        locked = resolve;
-      });
+      const release = signal();
+      const locked = signal();
       const first = sequelize.withAdvisoryLock(hashtext('nightly'), async () => {
-        locked();
-        await held;
+        locked.resolve();
+        await release.promise;
         order.push('first');
       });
-      await isLocked;
+      await locked.promise;
       const second = sequelize.withAdvisoryLock(hashtext('nightly'), async () => {
         order.push('second');
       });
-      release();
+      release.resolve();
       await Promise.all([first, second]);
       expect(order).toEqual(['first', 'second']);
 
@@ -284,56 +289,56 @@ describe('hashtext advisory lock keys', () => {
     }));
 });
 
-describe('operation()', () => {
-  const setup = async (schema: string) => {
-    const statements: Logged[] = [];
-    const sequelize = connect(schema, statements);
-    await sequelize.query('CREATE EXTENSION IF NOT EXISTS pg_trgm SCHEMA public');
-    const Email = sequelize.define(
-      'Email',
-      {
-        subject: DataTypes.TEXT,
-        fromName: DataTypes.TEXT,
-        toName: DataTypes.TEXT,
-        fromEmail: DataTypes.TEXT,
-        toEmail: DataTypes.TEXT,
-        net: DataTypes.INTEGER,
-        tax: DataTypes.INTEGER,
-      },
-      { tableName: 'emails', timestamps: false },
-    );
-    await sequelize.sync();
-    await Email.bulkCreate([
-      {
-        subject: 'cats',
-        fromName: 'Ann',
-        toName: 'Bob',
-        fromEmail: 'ann@a',
-        toEmail: 'bob@b',
-        net: 10,
-        tax: 2,
-      },
-      {
-        subject: null,
-        fromName: 'Cid',
-        toName: 'Dee',
-        fromEmail: 'cid@c',
-        toEmail: 'dee@d',
-        net: 5,
-        tax: 1,
-      },
-    ]);
-    // the expressions of the ddt indexes, written by hand
-    await sequelize.query(
-      `CREATE INDEX "emails_search" ON "emails" USING gin (to_tsvector('english',
-         coalesce("subject", '') || ' ' || "fromName" || ' ' || "toName"))`,
-    );
-    await sequelize.query(
-      `CREATE INDEX "emails_trgm" ON "emails" USING gin (("fromEmail" || ' ' || "toEmail") gin_trgm_ops)`,
-    );
-    return { sequelize, Email, statements };
-  };
+const setupEmails = async (schema: string) => {
+  const statements: Logged[] = [];
+  const sequelize = connect(schema, statements);
+  await sequelize.query('CREATE EXTENSION IF NOT EXISTS pg_trgm SCHEMA public');
+  const Email = sequelize.define(
+    'Email',
+    {
+      subject: DataTypes.TEXT,
+      fromName: DataTypes.TEXT,
+      toName: DataTypes.TEXT,
+      fromEmail: DataTypes.TEXT,
+      toEmail: DataTypes.TEXT,
+      net: DataTypes.INTEGER,
+      tax: DataTypes.INTEGER,
+    },
+    { tableName: 'emails', timestamps: false },
+  );
+  await sequelize.sync();
+  await Email.bulkCreate([
+    {
+      subject: 'cats',
+      fromName: 'Ann',
+      toName: 'Bob',
+      fromEmail: 'ann@a',
+      toEmail: 'bob@b',
+      net: 10,
+      tax: 2,
+    },
+    {
+      subject: null,
+      fromName: 'Cid',
+      toName: 'Dee',
+      fromEmail: 'cid@c',
+      toEmail: 'dee@d',
+      net: 5,
+      tax: 1,
+    },
+  ]);
+  // the expressions of the ddt indexes, written by hand
+  await sequelize.query(
+    `CREATE INDEX "emails_search" ON "emails" USING gin (to_tsvector('english',
+       coalesce("subject", '') || ' ' || "fromName" || ' ' || "toName"))`,
+  );
+  await sequelize.query(
+    `CREATE INDEX "emails_trgm" ON "emails" USING gin (("fromEmail" || ' ' || "toEmail") gin_trgm_ops)`,
+  );
+  return { sequelize, Email, statements };
+};
 
+describe('operation()', () => {
   const document = fn(
     'to_tsvector',
     'english',
@@ -342,7 +347,7 @@ describe('operation()', () => {
 
   it('matches the GIN full-text index expression', () =>
     withSchema(async ({ schema }) => {
-      const { sequelize, Email, statements } = await setup(schema);
+      const { sequelize, Email, statements } = await setupEmails(schema);
       const found = await Email.findAll({
         attributes: ['fromName'],
         where: where(document, Op.match, fn('plainto_tsquery', 'english', 'dee')),
@@ -359,7 +364,7 @@ describe('operation()', () => {
 
   it('matches the trigram index expression with a bound pattern', () =>
     withSchema(async ({ schema }) => {
-      const { sequelize, Email, statements } = await setup(schema);
+      const { sequelize, Email, statements } = await setupEmails(schema);
       const contact = operation('||', col('fromEmail'), ' ', col('toEmail'));
       const found = await Email.findAll({
         attributes: ['fromName'],
@@ -376,7 +381,7 @@ describe('operation()', () => {
 
   it('sums two aggregates and concatenates in attributes', () =>
     withSchema(async ({ schema }) => {
-      const { Email } = await setup(schema);
+      const { Email } = await setupEmails(schema);
       const [totals] = await Email.findAll({
         attributes: [
           [operation('+', fn('sum', col('net')), fn('sum', col('tax'))), 'gross'],
@@ -395,7 +400,7 @@ describe('operation()', () => {
 
   it('concatenates tsvector and tsquery values', () =>
     withSchema(async ({ schema }) => {
-      const { Email } = await setup(schema);
+      const { Email } = await setupEmails(schema);
       const vector = operation(
         '||',
         fn('to_tsvector', 'simple', col('fromName')),
@@ -416,29 +421,29 @@ describe('operation()', () => {
     }));
 });
 
-describe.skipIf(!hasVector)('vectorDistance() with pgvector', () => {
-  const setup = async (schema: string) => {
-    const statements: Logged[] = [];
-    const sequelize = connect(schema, statements);
-    await sequelize.query('CREATE EXTENSION IF NOT EXISTS vector SCHEMA public');
-    await sequelize.query(`CREATE TABLE "embeddings" ("id" serial PRIMARY KEY, "value" vector(3))`);
-    await sequelize.query(
-      `INSERT INTO "embeddings" ("value") VALUES ('[1,0,0]'), ('[0,1,0]'), ('[0.9,0.1,0]'), ('[0,0,1]')`,
-    );
-    await sequelize.query(
-      `CREATE INDEX "embeddings_l2" ON "embeddings" USING hnsw ("value" vector_l2_ops)`,
-    );
-    const Embedding = sequelize.define(
-      'Embedding',
-      { value: DataTypes.TEXT },
-      { tableName: 'embeddings', timestamps: false },
-    );
-    return { sequelize, Embedding, statements };
-  };
+const setupEmbeddings = async (schema: string) => {
+  const statements: Logged[] = [];
+  const sequelize = connect(schema, statements);
+  await sequelize.query('CREATE EXTENSION IF NOT EXISTS vector SCHEMA public');
+  await sequelize.query(`CREATE TABLE "embeddings" ("id" serial PRIMARY KEY, "value" vector(3))`);
+  await sequelize.query(
+    `INSERT INTO "embeddings" ("value") VALUES ('[1,0,0]'), ('[0,1,0]'), ('[0.9,0.1,0]'), ('[0,0,1]')`,
+  );
+  await sequelize.query(
+    `CREATE INDEX "embeddings_l2" ON "embeddings" USING hnsw ("value" vector_l2_ops)`,
+  );
+  const Embedding = sequelize.define(
+    'Embedding',
+    { value: DataTypes.TEXT },
+    { tableName: 'embeddings', timestamps: false },
+  );
+  return { sequelize, Embedding, statements };
+};
 
+describe.skipIf(!hasVector)('vectorDistance() with pgvector', () => {
   it('orders like the raw statement and keeps the index usable', () =>
     withSchema(async ({ schema }) => {
-      const { sequelize, Embedding, statements } = await setup(schema);
+      const { sequelize, Embedding, statements } = await setupEmbeddings(schema);
       const queryVector = [1, 0.05, 0];
       const expected = await sequelize.query(
         `SELECT e."id" FROM "embeddings" e ORDER BY e."value" <-> CAST(:queryVector AS vector) LIMIT 2`,
@@ -461,7 +466,7 @@ describe.skipIf(!hasVector)('vectorDistance() with pgvector', () => {
 
   it('selects every metric as an attribute', () =>
     withSchema(async ({ schema }) => {
-      const { Embedding } = await setup(schema);
+      const { Embedding } = await setupEmbeddings(schema);
       const [row] = await Embedding.findAll({
         attributes: [
           [vectorDistance(col('value'), [0, 1, 0]), 'l2'],
