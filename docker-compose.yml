@@ -1,10 +1,20 @@
 services:
   postgres:
     image: postgres:${PGZ_PG_VERSION:-16}
+    # Without an init process PostgreSQL is PID 1 and adopts orphaned healthchecks: a `pg_isready` that
+    # outlives its timeout under load exits with 2, which the server treats as a crashed backend and
+    # restarts itself, failing every running test.
+    init: true
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: postgrelize
+      # Inside the tmpfs below. The images declare their data volume at /var/lib/postgresql/data
+      # (up to 17) or /var/lib/postgresql (18+); the default PGDATA of 16/17 would land on a disk volume.
+      PGDATA: /var/lib/postgresql/pgz
+    # Test server only: data is thrown away with the container, so durability is not needed.
+    command:
+      ['postgres', '-c', 'fsync=off', '-c', 'synchronous_commit=off', '-c', 'full_page_writes=off']
     ports:
       - '54329:5432'
     healthcheck:

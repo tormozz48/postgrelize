@@ -24,12 +24,14 @@ Rules for anyone continuing this package, human or AI agent. Read it fully befor
 
 ```bash
 npm ci
-npm run db:up          # PostgreSQL in Docker on localhost:54329 (PGZ_PG_VERSION=17 to switch)
+npm run db:up          # PostgreSQL in Docker on localhost:54329 (PGZ_PG_VERSION=17 to switch); native arch, tmpfs, fsync off
+npm run db:clean       # list pgz_* databases left by killed runs; `-- --drop` drops them (only when no tests run)
 npm run lint           # oxlint, must exit 0 (warnings allowed, errors not)
 npm run format:check   # oxfmt; `npm run format` to fix
 npm run typecheck      # tsc --noEmit, strict
-npm test               # unit + integration + compat (vs sequelize@6) + docs examples + types
+npm test               # unit + integration + compat (vs sequelize@6) + docs examples + types; locally on half the cores
 npm run test:types     # type-level parity with sequelize@6 (tsc, no database), one file at a time
+npx vitest related src/<file>.ts --run   # only the tests that import the changed files (while iterating)
 npm run build && npm run test:build
 npm run release:preflight -- X.Y.Z [--before-bump] [--fast | --full]   # release gate; skips what CI already ran on the commit, see Git, PRs and releases
 npm run types:consumer -- <tsconfig.json> [tsc flags]   # compile a Sequelize v6 consumer against v6 and against postgrelize, list the errors only postgrelize reports
@@ -130,6 +132,7 @@ Feature-specific designs: eager loading [ADR-009](.10x/adrs/009-eager-loading-jo
 - **Security tests** (`tests/integration/security/`) run on real PostgreSQL inside `withCanary` (from `tests/support/injection.ts`): use the `PAYLOADS` corpus and `fast-check` properties (`textValue()`, `identifier()`, `propertyParameters()`, fixed seed; reproduce with `PGZ_FC_SEED`). A `42601` syntax error means a payload escaped its quoting.
 - **Coverage** is enforced in CI (`npm run test:coverage` fails below 98% lines/statements/functions and 90% branches). New code arrives with tests that assert its behaviour; code that the public API cannot reach is removed, not tested artificially. `it.fails` marks a known bug or v6 difference with a `TODO(parity)` comment: when the bug is fixed the test turns red, flip it to `it` and update the docs. Findings: `.10x/reviews/2026-11-15-coverage-findings.md`.
 - **No timing assumptions.** Don't rely on "X finishes within N ms". Order concurrent steps with explicit signals (resolve a promise when the lock is held, then start the competitor).
+- **Running tests while you work** (agents and humans): iterate with one project, one file or `npx vitest related <changed files> --run`; run the full `npm test` once before opening the PR (CI runs everything again). Never start two full runs at once from one session. Locally Vitest uses half the cores (`maxWorkers: '50%'`, CI keeps the default); the type tests start `tsc` processes on top of that.
 - The suite must pass when run several times in parallel on one machine. If you see a flake, find the cause; don't retry or raise timeouts to hide it.
 
 ## Documentation sync
