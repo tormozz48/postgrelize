@@ -49,6 +49,9 @@ export default defineConfig({
       },
     ],
     passWithNoTests: true,
+    // Locally several sessions often run the suite at once, and DB tests share one PostgreSQL:
+    // half the cores per run keeps the machine usable. CI runners keep Vitest's default.
+    ...(process.env['CI'] ? {} : { maxWorkers: '50%' }),
     coverage: {
       provider: 'v8',
       include: ['src/**/*.ts'],
