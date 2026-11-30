@@ -46,7 +46,12 @@ export default defineConfig({
       {
         extends: true,
         // One file at a time: each file already runs two `tsc` processes at once.
-        test: { name: 'types', include: typeTests, maxWorkers: 1 },
+        test: {
+          name: 'types',
+          include: typeTests,
+          maxWorkers: 1,
+          globalSetup: ['tests/support/global-setup-declarations.ts'],
+        },
       },
       {
         ...dbProject('docs'),

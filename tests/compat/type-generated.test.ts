@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { describe, expect, it } from 'vitest';
+import { declarationOf } from '../support/declarations.ts';
 import { generateCalls } from '../support/type-call-generator.ts';
 
 const execFileAsync = promisify(execFile);
@@ -25,7 +26,7 @@ const failingLines = async (
   const target =
     library === 'v6'
       ? here('../../node_modules/sequelize/types/index.d.ts')
-      : here('../../src/index.ts');
+      : declarationOf('index.ts');
   const config = join(dir, `tsconfig.${library}.json`);
   writeFileSync(
     config,

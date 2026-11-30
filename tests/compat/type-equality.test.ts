@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { expect, it } from 'vitest';
+import { againstDeclarations } from '../support/declarations.ts';
 
 const here = (path: string): string => fileURLToPath(new URL(path, import.meta.url));
 
@@ -14,7 +15,7 @@ it('postgrelize accepts every sample value that the v6 types accept', () => {
       [
         here('../../node_modules/typescript/bin/tsc'),
         '-p',
-        here('type-equality/tsconfig.json'),
+        againstDeclarations(here('type-equality/tsconfig.json')),
         '--pretty',
         'false',
       ],

@@ -24,6 +24,8 @@ const ERROR_LINE = /^tests\/compat\/v6-types\/corpus\/(.+?)\(\d+,\d+\): error (T
 
 // Errors as `file | code | message`, one per occurrence. Lines are left out so that moving code in
 // the corpus does not change the key; the message is cut like the allow-list entries.
+// Unlike the other type tests this one compiles `src`, not the emitted declarations: the allow-list
+// keys errors by message, and a declarations program may print the members of a union in another order.
 const compile = (library: 'v6' | 'postgrelize'): string[] => {
   let output: string;
   try {
