@@ -337,6 +337,10 @@ All tags published with provenance, every release.yml job green.
 - The v6 baseline has no open `bug` cause. `test/integration/model/schema.test.js` of the v6 suite fails at a different test from run to run, also on v1.10.3.
 - Several sessions merged and released in parallel on this day (1.14.0 was published by another session); one releasing session at a time avoids tag races.
 
+## Release 1.16.0 (2026-11-30, released)
+
+Tag `v1.16.0` on merge commit `ffc646d` (PR #385), release.yml run 46454000269, all jobs green. Contents: PR #384 (ADR-043, ADR-044) for the ddt migration (NumicaTech/ddt#24010): `percentileCont` / `percentileDisc` / `mode`, `hashtext` advisory lock keys, `as` and subquery values in `Model.update`, `jsonbObjectAgg` / `jsonObjectAgg`, `operation()`, `vectorDistance()`. Verified: `npm view` (`latest` 1.16.0 a few minutes after the publish job), clean install, ESM (176 exports) and CJS (177), provenance attestation, GitHub Release, docs site. Bench gate runs 46451597185 (passed; ungated `where Op.in 5000` +44.8%) and 46452419712 (passed, geometric mean -2.0%, same case -0.7%).
+
 ## Release 1.14.0 (2026-11-28, released)
 
 Tag `v1.14.0` on merge commit `dd15095` (PR #370), release.yml run 46173136502: ci gate, npm publish with provenance, GitHub Packages mirror and GitHub Release all green. `npm view postgrelize` shows `1.14.0` (`latest`, visible after a registry delay); clean install imports in ESM (167 exports) and CJS (168 keys). Contents: locking for the ddt migration (PR #355, ADR-041): two-key and session advisory locks, `lock.of` table aliases and lists, `lock.skipOrderGuard`. Bench gate passed: run 46172009661, v1.13.0 against `1718e7b`, geometric mean +0.8%, worst postgrelize case +4.2%.
