@@ -81,6 +81,10 @@ The condition is an ordinary `where`: attribute names resolve to the queried mod
 
 Finders do not derive row types from `attributes` (as in v6). Each expression carries the type of its value, read with `ExpressionResult<typeof expr>`; the element type is the one you declare (`arrayAgg<number>`) and is not checked against the database. The driver returns `bigint` and `numeric` array elements as strings, and arrays of enum types as one string.
 
+`jsonbObjectAgg(key, value)` and `jsonObjectAgg(key, value)` build one object from the rows, with the same options. They return `NULL` for no rows, so wrap them in `fn('coalesce', …, cast('{}', 'jsonb'))` for an empty object. PostgreSQL rejects a `NULL` key; of duplicate keys `jsonb` keeps the last.
+
+<<< @/examples/aggregates.ts#object{ts}
+
 ## `ROLLUP`, `CUBE` and `GROUPING SETS` <Ext />
 
 `rollup(items)`, `cube(items)` and `groupingSets(sets)` are `group` items, and `grouping(...items)` is the `GROUPING()` function for `attributes`, `having` and `order`. Each takes plain arrays, so the list can be built at run time. A nested list is one parenthesized group; `[]` in `groupingSets` is the grand total. An empty list of items or sets throws. They work in finders and `Model.subquery()`.

@@ -1,7 +1,8 @@
 import { SqlExpression, type SqlExpressionVisitor } from './expression.ts';
 
 /**
- * Options of {@link arrayAgg}, {@link stringAgg} and {@link jsonbAgg}. PostgreSQL extension.
+ * Options of {@link arrayAgg}, {@link stringAgg}, {@link jsonbAgg}, {@link jsonbObjectAgg} and
+ * {@link jsonObjectAgg}. PostgreSQL extension.
  *
  * @postgrelize
  * @example
@@ -46,7 +47,7 @@ export type ExpressionResult<E> = E extends {
 /**
  * Aggregate call with `DISTINCT` / `ORDER BY` inside it, or `GROUPING(...)`. Strings among the
  * arguments are attribute names. Created by {@link arrayAgg}, {@link stringAgg},
- * {@link jsonbAgg} and {@link grouping}. PostgreSQL extension.
+ * {@link jsonbAgg}, {@link jsonbObjectAgg}, {@link jsonObjectAgg} and {@link grouping}. PostgreSQL extension.
  *
  * @postgrelize
  * @example

@@ -38,6 +38,10 @@ Entries link the pull request and, for roadmap work, the stage name and the ADR 
 
 ## [Unreleased]
 
+### Added
+
+- `jsonbObjectAgg` and `jsonObjectAgg` aggregates (`distinct`, `orderBy`). PostgreSQL extensions.
+
 ## [1.15.0] - 2026-11-28
 
 ### Added

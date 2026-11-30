@@ -104,6 +104,8 @@ export {
   grouping,
   groupingSets,
   jsonbAgg,
+  jsonbObjectAgg,
+  jsonObjectAgg,
   rollup,
   stringAgg,
 } from './expressions/aggregate-helpers.ts';

@@ -8,6 +8,7 @@ import {
   grouping,
   groupingSets,
   jsonbAgg,
+  jsonbObjectAgg,
   rollup,
   stringAgg,
   where,
@@ -59,6 +60,18 @@ export const run = async (sequelize: Sequelize): Promise<void> => {
   })) as unknown as Summary[];
   // eu: largest [2, 3], items 'ink, pen', amounts [1, 3, 5]
   // #endregion ordered
+
+  // #region object
+  // jsonb_object_agg("Order"."item", "Order"."amount" ORDER BY "Order"."amount")
+  const byItem = jsonbObjectAgg<number>('item', 'amount', { orderBy: ['amount'] });
+  const prices = (await Order.findAll({
+    attributes: [[byItem, 'byItem']],
+    where: { region: 'eu' },
+    raw: true,
+  })) as unknown as { byItem: ExpressionResult<typeof byItem> }[]; // Record<string, number> | null
+  // duplicate keys: jsonb keeps the last one, so pen is 3
+  // #endregion object
+  expectEqual(prices[0]?.byItem, { ink: 5, pen: 3 });
 
   // #region grouping-sets
   const dimensions = ['region', 'item']; // may be built at run time

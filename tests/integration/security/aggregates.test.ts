@@ -5,6 +5,8 @@ import {
   arrayAgg,
   arraySlice,
   grouping,
+  jsonObjectAgg,
+  jsonbObjectAgg,
   rollup,
   stringAgg,
   type Sequelize,
@@ -52,6 +54,8 @@ describe('payloads in aggregates and grouping', () => {
           fc.pre(!name.includes('.') && !name.includes('::') && !name.startsWith('$'));
           const queries = [
             { attributes: [[arrayAgg(name), 'x']] },
+            { attributes: [[jsonbObjectAgg(name, 'id'), 'x']] },
+            { attributes: [[jsonObjectAgg('id', name), 'x']] },
             { attributes: [[arrayAgg('id', { orderBy: [name] }), 'x']] },
             { attributes: [[grouping(name), 'x']], group: [rollup([name])] },
           ];
