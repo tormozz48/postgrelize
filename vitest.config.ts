@@ -12,6 +12,11 @@ const typeTests = [
   'tests/compat/v6-types.test.ts',
 ];
 
+// Locally several sessions often run the suite at once, and DB tests share one PostgreSQL:
+// half the cores per run keeps the machine usable. CI runners keep Vitest's default.
+// Projects with `extends: false` need it too: Vitest rejects mixed limits in one run.
+const workerLimit = process.env['CI'] ? {} : { maxWorkers: '50%' };
+
 const dbProject = (name: string) => ({
   extends: true,
   test: {
@@ -32,7 +37,11 @@ export default defineConfig({
       {
         extends: false,
         plugins: [decoratorsPlugin({ legacy: true })],
-        test: { name: 'decorators-legacy', include: ['tests/legacy-decorators/**/*.test.ts'] },
+        test: {
+          name: 'decorators-legacy',
+          include: ['tests/legacy-decorators/**/*.test.ts'],
+          ...workerLimit,
+        },
       },
       dbProject('integration'),
       {
@@ -70,9 +79,7 @@ export default defineConfig({
       },
     ],
     passWithNoTests: true,
-    // Locally several sessions often run the suite at once, and DB tests share one PostgreSQL:
-    // half the cores per run keeps the machine usable. CI runners keep Vitest's default.
-    ...(process.env['CI'] ? {} : { maxWorkers: '50%' }),
+    ...workerLimit,
     coverage: {
       provider: 'v8',
       include: ['src/**/*.ts'],
