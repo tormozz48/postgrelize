@@ -1,6 +1,16 @@
 import { fileURLToPath } from 'node:url';
-import { defineConfig } from 'vitest/config';
+import { configDefaults, defineConfig } from 'vitest/config';
 import { decoratorsPlugin } from './build/decorators-plugin.ts';
+
+// Type-level parity tests compile corpora with `tsc` child processes; they need no database and do
+// not depend on the PostgreSQL version, so they form their own project (one CI job, not one per server).
+const typeTests = [
+  'tests/compat/type-parity.test.ts',
+  'tests/compat/type-generated.test.ts',
+  'tests/compat/type-equality.test.ts',
+  'tests/compat/type-diff.test.ts',
+  'tests/compat/v6-types.test.ts',
+];
 
 const dbProject = (name: string) => ({
   extends: true,
@@ -29,8 +39,14 @@ export default defineConfig({
         extends: true,
         test: {
           ...dbProject('compat').test,
+          exclude: [...configDefaults.exclude, ...typeTests],
           setupFiles: ['tests/support/file-database.ts'],
         },
+      },
+      {
+        extends: true,
+        // One file at a time: each file already runs two `tsc` processes at once.
+        test: { name: 'types', include: typeTests, maxWorkers: 1 },
       },
       {
         ...dbProject('docs'),

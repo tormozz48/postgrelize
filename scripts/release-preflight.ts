@@ -309,6 +309,7 @@ async function main(): Promise<void> {
   else await checkDatabase();
   const legacy = ['vitest', 'run', '--project', 'decorators-legacy'];
   command('tests: decorators-legacy', 'npx', legacy, true, plan.suites);
+  command('tests: types', 'npm', ['run', 'test:types'], true, plan.suites);
   command('build', 'npm', ['run', 'build']);
   command('test:build', 'npm', ['run', 'test:build'], true, plan.quality);
   const coverageName = 'tests + coverage: unit, integration, compat, docs examples, thresholds';

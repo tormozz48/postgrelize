@@ -59,6 +59,18 @@ jobs:
       - name: Publish dry run (no credentials needed)
         run: npm publish --dry-run --ignore-scripts
 
+  types:
+    name: Type parity (tsc against sequelize@6)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run test:types
+
   db-tests:
     name: Integration + compat (Node ${{ matrix.node }}, PostgreSQL ${{ matrix.postgres }})
     runs-on: ubuntu-latest

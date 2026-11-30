@@ -111,7 +111,8 @@ Young project (first release November 2026), built with AI coding agents under t
 npm ci
 npm run db:up        # PostgreSQL 16 in Docker on port 54329
 npm run lint && npm run format:check && npm run typecheck
-npm test             # unit + integration + differential (vs sequelize@6)
+npm test             # unit + integration + differential (vs sequelize@6) + type parity
+npm run test:types   # type-level parity with sequelize@6 only (no database)
 npm run build && npm run test:build
 npm run llm:build    # regenerate llm/USAGE.md and skills/ from docs/llm + docs/examples/llm-usage.ts
 npm run docs         # documentation site into docs/.vitepress/dist (npm run docs:dev to preview)
