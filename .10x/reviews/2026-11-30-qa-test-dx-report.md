@@ -75,3 +75,62 @@ fix, each adding compat files); type tests run in all 4 db jobs.
   emitted differently would now be caught by the corpus (an improvement), while errors only visible from
   sources are caught by `typecheck`.
 - Not measured: an idle-machine full `npm test` before/after; to be added by the implementation PR.
+
+## After implementation (2026-11-30)
+
+Merged: #377 (native PG, tmpfs, `fsync=off`, `db:clean`), #381 (`init: true`), #378 (`maxWorkers: '50%'` locally,
+agent test rules, `.gitignore` for a symlinked `node_modules`), #379 (`types` project, one CI job), #380 (type
+corpora against emitted declarations).
+
+Method: `/usr/bin/time -p npx vitest run …`, RSS of the worktree's processes sampled every 0.5 s, PostgreSQL CPU
+from `docker stats` integrated over the run. Machine loaded by other sessions (load average 16–30), so each pair
+is shown run by run; take the direction, not the exact figure. "old" is the previous compose server (amd64 under
+emulation, disk), "new" the new compose setup.
+
+### Local PostgreSQL (#377, #381)
+
+| Run | Wall old → new | PG CPU-seconds old → new | Result |
+|---|---|---|---|
+| integration, run 1 | 278 s → 33 s | 1138 → 57 | 452 passed on both |
+| integration, run 2 | 94 s → 77 s | 399 → 172 | 452 passed on both |
+| compat | 493 s → 575 s | 2156 → 1437 | 563 passed on both (new with `init: true`) |
+
+Compat wall time did not improve under this load: it is bound by the node side (430–510 CPU-seconds); PostgreSQL
+CPU fell by a third.
+
+### Half the cores (#378), `--project unit --project integration`, new server
+
+| Run | Wall before → after | PG CPU-seconds before → after | Result before → after |
+|---|---|---|---|
+| 1 | 882 s → 118 s | 2101 → 195 | 74 failed on 60 s timeouts → 971 passed |
+| 2 | 183 s → 88 s | 504 → 119 | 971 passed → 971 passed |
+
+### Type tests (#379, #380), the five type files, 44 tests, all passed
+
+| Setup | Wall (2 runs) | Node CPU-seconds | Peak RSS |
+|---|---|---|---|
+| before: inside `compat` | 286 s, 203 s | 245, 229 | 1.8 GB, 1.3 GB |
+| `types` project (#379) | 159 s, 215 s | 176, 194 | 0.8 GB |
+| plus declarations (#380) | 96 s, 96 s | 134, 134 | 0.8 GB |
+
+Against the start: CPU −42%, peak RSS −40…55%, wall −53…66%.
+
+Guard check for #380: with `CreationOptional` removed from the exports, 10 type tests fail. `v6-types` still
+compiles `src` (its allow-list keys errors by message).
+
+### CI (PR runs)
+
+| | before (`1a6302d`) | after (#379 / #380 runs) |
+|---|---|---|
+| each of 4 db jobs | 199–220 s | 122–158 s |
+| type tests | inside every db job | one `Type parity` job, 65–91 s |
+
+### Found on the way
+
+- PostgreSQL as PID 1 adopted orphaned healthchecks: a `pg_isready` exiting with 2 was taken for a crashed backend
+  and the server restarted mid-run (also on the old setup; one compat run 17 failed, 58 skipped). Fixed in #381.
+- A `node_modules` symlink with an absolute path was committed on three PR branches; rewritten before merge,
+  never reached `main`.
+- Still open: leaked `pgz_*` databases on the old dev container are not dropped (needs the owner's yes; recreating
+  the container with the new compose discards them, as its data volume is replaced by tmpfs).
+- Not measured: a full `npm test` on an idle machine.

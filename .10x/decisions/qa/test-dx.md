@@ -1,6 +1,6 @@
 # QA — Test suite developer experience (test-dx)
 
-**Date:** 2026-11-30 · **Role:** QA engineer · **Status:** option B approved by the owner, not implemented
+**Date:** 2026-11-30 · **Role:** QA engineer · **Status:** implemented 2026-11-30 (#377–#381); results in the report
 **Report:** `.10x/reviews/2026-11-30-qa-test-dx-report.md` (measurements and method)
 
 ## Problem

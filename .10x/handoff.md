@@ -8,7 +8,7 @@ Test suite DX, option B approved by the owner (`.10x/decisions/qa/test-dx.md`, m
 `.10x/reviews/2026-11-30-qa-test-dx-report.md`). Separate from the roadmap below; the PM handoff of
 2026-11-28 is in the history and still current for the roadmap.
 
-Implement as small PRs, each re-measured with the report's method:
+Implemented 2026-11-30 (#377–#381, results appended to the report). The planned steps were:
 
 1. B1 + B2 (compose: native platform, tmpfs at the real `PGDATA`, durability off locally; `db:clean`).
 2. B3 (`maxWorkers: '50%'` when `CI` is unset) + B6 (agent rules in `AGENTS.md`).
