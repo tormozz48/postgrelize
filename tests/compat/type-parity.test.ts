@@ -3,6 +3,7 @@ import { promisify } from 'node:util';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { againstDeclarations } from '../support/declarations.ts';
 import { TypeSurface } from '../support/type-surface.ts';
 
 type Entry = Readonly<{ name: string; category: string; note: string }>;
@@ -24,10 +25,14 @@ const exceptions = JSON.parse(
   readFileSync(here('type-parity/exceptions.json'), 'utf8'),
 ) as Exceptions;
 const tsc = here('../../node_modules/typescript/bin/tsc');
+const config = (library: 'v6' | 'postgrelize'): string =>
+  library === 'v6'
+    ? here('type-parity/tsconfig.v6.json')
+    : againstDeclarations(here('type-parity/tsconfig.postgrelize.json'));
 
 const compile = (library: 'v6' | 'postgrelize'): string => {
   try {
-    execFileSync(process.execPath, [tsc, '-p', here(`type-parity/tsconfig.${library}.json`)], {
+    execFileSync(process.execPath, [tsc, '-p', config(library)], {
       encoding: 'utf8',
       stdio: 'pipe',
     });
@@ -50,7 +55,7 @@ const FLAG_SETS: readonly (readonly string[])[] = [
 ];
 
 const corpusErrors = async (library: 'v6' | 'postgrelize', flags: readonly string[]) => {
-  const args = [tsc, '-p', here(`type-parity/tsconfig.${library}.json`), ...flags];
+  const args = [tsc, '-p', config(library), ...flags];
   const output = await execFileAsync(process.execPath, args, { encoding: 'utf8' }).then(
     () => '',
     (error: { stdout?: string }) => String(error.stdout ?? ''),
