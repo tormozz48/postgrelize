@@ -200,6 +200,9 @@ export class ExpressionCompiler extends ChunkBuilder {
       ...this.exprList(node.args),
       ...(node.orderBy === undefined ? [] : [' ORDER BY ', ...this.orderList(node.orderBy)]),
       ')',
+      ...(node.withinGroup === undefined
+        ? []
+        : [' WITHIN GROUP (ORDER BY ', ...this.orderList(node.withinGroup), ')']),
     ];
   }
 

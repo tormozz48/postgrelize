@@ -6,6 +6,7 @@ import type {
 } from '../connection/connection-manager.ts';
 import type { LoggingFunction } from '../connection/options.ts';
 import type { RetryOptions, RetryRunner } from '../connection/retry.ts';
+import { Fn } from '../expressions/call-expressions.ts';
 import { transactionScope } from './transaction-runner.ts';
 import type { DeferrableValue } from '../ddl/ddl-types.ts';
 import {
@@ -250,7 +251,7 @@ export class Transaction {
    * rollback, unless `session: true`. PostgreSQL extension.
    *
    * @postgrelize
-   * @param key - Integer key, or a string hashed with `hashtextextended`.
+   * @param key - Integer key, a string hashed with `hashtextextended(key, 0)`, or a {@link hashtext} / {@link hashtextextended} key.
    * @param options - `shared`, `session`.
    * @returns Resolves when the lock is held.
    *
@@ -265,15 +266,15 @@ export class Transaction {
   advisoryLock(key: AdvisoryLockKey, options?: AdvisoryLockOptions): Promise<void>;
   /**
    * Takes the advisory lock named by two 32-bit integers (`pg_advisory_xact_lock(int4, int4)`),
-   * waiting until it is free. The keys are passed as they are, never hashed. This key space is
+   * waiting until it is free. Integers are passed as they are, never hashed; `hashtext(text)` is hashed by PostgreSQL, as in raw SQL. This key space is
    * separate from the one-key form. PostgreSQL extension.
    *
    * @postgrelize
-   * @param key1 - First `int4` key.
-   * @param key2 - Second `int4` key.
+   * @param key1 - First `int4` key, or a {@link hashtext} key.
+   * @param key2 - Second `int4` key, or a {@link hashtext} key.
    * @param options - `shared`, `session`.
    * @returns Resolves when the lock is held.
-   * @throws TypeError when a key is not an `int4` integer.
+   * @throws TypeError when a key is neither an `int4` integer nor `hashtext()` of a string.
    *
    * @example
    * ```ts
@@ -282,7 +283,7 @@ export class Transaction {
    * });
    * ```
    */
-  advisoryLock(key1: number, key2: number, options?: AdvisoryLockOptions): Promise<void>;
+  advisoryLock(key1: number | Fn, key2: number | Fn, options?: AdvisoryLockOptions): Promise<void>;
   async advisoryLock(...args: AdvisoryLockArgs): Promise<void> {
     this.#trackSessionLock(args);
     await this.#advisoryLocks.lock(args);
@@ -292,7 +293,7 @@ export class Transaction {
    * Tries to take an advisory lock without waiting. PostgreSQL extension.
    *
    * @postgrelize
-   * @param key - Integer key, or a string hashed with `hashtextextended`.
+   * @param key - Integer key, a string hashed with `hashtextextended(key, 0)`, or a {@link hashtext} / {@link hashtextextended} key.
    * @param options - `shared`, `session`.
    * @returns True when the lock was acquired.
    *
@@ -310,11 +311,11 @@ export class Transaction {
    * Tries to take the advisory lock of two `int4` keys without waiting. PostgreSQL extension.
    *
    * @postgrelize
-   * @param key1 - First `int4` key.
-   * @param key2 - Second `int4` key.
+   * @param key1 - First `int4` key, or a {@link hashtext} key.
+   * @param key2 - Second `int4` key, or a {@link hashtext} key.
    * @param options - `shared`, `session`.
    * @returns True when the lock was acquired.
-   * @throws TypeError when a key is not an `int4` integer.
+   * @throws TypeError when a key is neither an `int4` integer nor `hashtext()` of a string.
    *
    * @example
    * ```ts
@@ -323,7 +324,11 @@ export class Transaction {
    * });
    * ```
    */
-  tryAdvisoryLock(key1: number, key2: number, options?: AdvisoryLockOptions): Promise<boolean>;
+  tryAdvisoryLock(
+    key1: number | Fn,
+    key2: number | Fn,
+    options?: AdvisoryLockOptions,
+  ): Promise<boolean>;
   async tryAdvisoryLock(...args: AdvisoryLockArgs): Promise<boolean> {
     this.#trackSessionLock(args);
     return this.#advisoryLocks.tryLock(args);
@@ -351,11 +356,11 @@ export class Transaction {
    * Releases one hold of a session-level lock of two `int4` keys. PostgreSQL extension.
    *
    * @postgrelize
-   * @param key1 - First `int4` key.
-   * @param key2 - Second `int4` key.
+   * @param key1 - First `int4` key, or a {@link hashtext} key.
+   * @param key2 - Second `int4` key, or a {@link hashtext} key.
    * @param options - `shared: true` releases a shared hold.
    * @returns False when this connection did not hold the lock.
-   * @throws TypeError when a key is not an `int4` integer.
+   * @throws TypeError when a key is neither an `int4` integer nor `hashtext()` of a string.
    *
    * @example
    * ```ts
@@ -365,7 +370,11 @@ export class Transaction {
    * });
    * ```
    */
-  advisoryUnlock(key1: number, key2: number, options?: AdvisoryLockOptions): Promise<boolean>;
+  advisoryUnlock(
+    key1: number | Fn,
+    key2: number | Fn,
+    options?: AdvisoryLockOptions,
+  ): Promise<boolean>;
   async advisoryUnlock(...args: AdvisoryLockArgs): Promise<boolean> {
     return this.#advisoryLocks.unlock(args);
   }
@@ -433,7 +442,9 @@ export class Transaction {
 
   // Session locks live on the connection, which the outermost transaction owns.
   #trackSessionLock(args: AdvisoryLockArgs): void {
-    if (args.some((arg) => typeof arg === 'object' && arg?.session === true)) {
+    if (
+      args.some((arg) => typeof arg === 'object' && !(arg instanceof Fn) && arg.session === true)
+    ) {
       this.#root().#holdsSessionLocks = true;
     }
   }

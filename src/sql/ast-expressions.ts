@@ -11,6 +11,8 @@ export type FnNode = Readonly<{
   distinct?: boolean;
   /** `ORDER BY` inside an aggregate call. */
   orderBy?: readonly OrderNode[];
+  /** `WITHIN GROUP (ORDER BY ...)` of an ordered-set aggregate. */
+  withinGroup?: readonly OrderNode[];
 }>;
 export type SliceNode = Readonly<{ kind: 'slice'; expr: ExprNode; from?: number; to?: number }>;
 export type GroupingNode = Readonly<{

@@ -192,6 +192,25 @@ describe('Model.update with a correlated subquery', () => {
       expect((await Task.findByPk(1))?.type).toBe('record');
     }));
 
+  it('takes fn() over a correlated subquery, coalesce(subquery, 0)', () =>
+    withData(async (context) => {
+      const { Task, Form, statements } = context;
+      const forms = Form.subquery({
+        attributes: [[fn('max', col('id')), 'n']],
+        where: { taskId: col('t.id'), filingInput: { [Op.ne]: null } },
+      });
+      await Task.update(
+        { forms: fn('coalesce', forms, 0) },
+        { as: 't', where: { id: { [Op.in]: [1, 5] } }, hooks: false, silent: true },
+      );
+      expect(statements.at(-1)).toBe(
+        'Executing (default): UPDATE "tasks" AS "t" SET "form_count" = coalesce((SELECT max("id") AS "n"' +
+          ' FROM "filingForms" AS "Form" WHERE ("Form"."taskId" = "t"."id" AND "Form"."filingInput" IS NOT NULL)), $1)' +
+          ' WHERE "t"."id" IN ($2, $3)',
+      );
+      expect((await rows(context)).map((row) => row.forms)).toEqual([1, 0, 0, 0, 0, 0]);
+    }));
+
   it('takes an uncorrelated subquery without as', () =>
     withData(async (context) => {
       const { Task } = context;

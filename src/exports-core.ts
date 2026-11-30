@@ -116,6 +116,17 @@ export type {
   ExpressionResult,
   GroupingClause,
 } from './expressions/aggregate-expressions.ts';
+export { mode, percentileCont, percentileDisc } from './expressions/ordered-set-helpers.ts';
+export type { OrderedSetOptions } from './expressions/ordered-set-helpers.ts';
+export { hashtext, hashtextextended } from './expressions/hash-helpers.ts';
+export { operation } from './expressions/operation-expression.ts';
+export type {
+  Operation,
+  OperationConstant,
+  OperationOperator,
+} from './expressions/operation-expression.ts';
+export { vectorDistance } from './expressions/vector-helpers.ts';
+export type { VectorMetric } from './expressions/vector-helpers.ts';
 export { jsonbPath } from './expressions/jsonpath-helpers.ts';
 export type { JsonbPathKind, JsonbPathOptions } from './expressions/jsonpath-helpers.ts';
 export {
