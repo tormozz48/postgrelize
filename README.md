@@ -112,7 +112,8 @@ npm ci
 npm run db:up        # PostgreSQL 16 in Docker on port 54329 (native architecture, data in tmpfs)
 npm run db:clean     # list databases left by killed test runs (`-- --drop` drops them)
 npm run lint && npm run format:check && npm run typecheck
-npm test             # unit + integration + differential (vs sequelize@6), on half the cores locally
+npm test             # unit + integration + differential (vs sequelize@6) + type parity, on half the cores locally
+npm run test:types   # type-level parity with sequelize@6 only (no database)
 npx vitest related src/<file>.ts --run  # only the tests that import the changed files
 npm run build && npm run test:build
 npm run llm:build    # regenerate llm/USAGE.md and skills/ from docs/llm + docs/examples/llm-usage.ts
