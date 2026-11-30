@@ -1,6 +1,10 @@
 services:
   postgres:
     image: postgres:${PGZ_PG_VERSION:-16}
+    # Without an init process PostgreSQL is PID 1 and adopts orphaned healthchecks: a `pg_isready` that
+    # outlives its timeout under load exits with 2, which the server treats as a crashed backend and
+    # restarts itself, failing every running test.
+    init: true
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
