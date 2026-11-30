@@ -1,5 +1,12 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
-import { ConnectionRefusedError, DataTypes, QueryTypes, Sequelize } from 'postgrelize';
+import {
+  ConnectionRefusedError,
+  DataTypes,
+  QueryTypes,
+  Sequelize,
+  hashtext,
+  hashtextextended,
+} from 'postgrelize';
 
 const pause = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -70,6 +77,21 @@ export const run = async (sequelize: Sequelize): Promise<void> => {
   // #endregion advisory-pair
   if (!paired) {
     throw new Error('two-key advisory locks failed');
+  }
+
+  // #region advisory-hashtext
+  const invoiceId = 42;
+  const hashed = await sequelize.transaction(async (transaction) => {
+    // pg_advisory_xact_lock(hashtext($1)): the lock of raw hashtext('invoice:' || 42)
+    await transaction.advisoryLock(hashtext(`invoice:${invoiceId}`));
+    // pg_advisory_xact_lock(hashtext($1), $2::int4)
+    await transaction.advisoryLock(hashtext('imports'), 7);
+    // pg_try_advisory_xact_lock_shared(hashtextextended($1, $2::bigint))
+    return transaction.tryAdvisoryLock(hashtextextended('report', 1), { shared: true });
+  });
+  // #endregion advisory-hashtext
+  if (!hashed) {
+    throw new Error('hashtext advisory locks failed');
   }
 
   // #region with-advisory-lock

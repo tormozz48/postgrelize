@@ -80,6 +80,54 @@ export const jsonbAgg = <T = unknown>(
 ): Aggregate<T[] | null> => new Aggregate('jsonb_agg', [expression], options);
 
 /**
+ * `jsonb_object_agg(key, value [ORDER BY ...])`: one JSON object from the rows. A repeated key keeps
+ * its last value, and a `null` key is a database error. The result is `null` when no row is
+ * aggregated. PostgreSQL extension.
+ *
+ * @postgrelize
+ * @param key - Attribute name or expression of the keys.
+ * @param value - Attribute name or expression of the values.
+ * @param options - `distinct` and `orderBy` inside the call.
+ * @returns Aggregate expression; `T` is the value type you expect.
+ * @example
+ * ```ts
+ * await Post.findAll({
+ *   attributes: ['userId', [jsonbObjectAgg<string>('id', 'title', { orderBy: ['id'] }), 'titles']],
+ *   group: ['userId'],
+ * });
+ * ```
+ */
+export const jsonbObjectAgg = <T = unknown>(
+  key: string | SqlExpression,
+  value: string | SqlExpression,
+  options?: AggregateCallOptions,
+): Aggregate<Record<string, T> | null> => new Aggregate('jsonb_object_agg', [key, value], options);
+
+/**
+ * `json_object_agg(key, value [ORDER BY ...])`, the `json` form of {@link jsonbObjectAgg}: repeated
+ * keys stay in the text. `distinct` fails for `json` values, which have no equality operator.
+ * PostgreSQL extension.
+ *
+ * @postgrelize
+ * @param key - Attribute name or expression of the keys.
+ * @param value - Attribute name or expression of the values.
+ * @param options - `distinct` and `orderBy` inside the call.
+ * @returns Aggregate expression; `T` is the value type you expect.
+ * @example
+ * ```ts
+ * await Post.findAll({
+ *   attributes: ['userId', [jsonObjectAgg<string>('id', 'title'), 'titles']],
+ *   group: ['userId'],
+ * });
+ * ```
+ */
+export const jsonObjectAgg = <T = unknown>(
+  key: string | SqlExpression,
+  value: string | SqlExpression,
+  options?: AggregateCallOptions,
+): Aggregate<Record<string, T> | null> => new Aggregate('json_object_agg', [key, value], options);
+
+/**
  * Array slice `(array)[from:to]`; both indexes are 1-based and included. PostgreSQL extension.
  *
  * @postgrelize

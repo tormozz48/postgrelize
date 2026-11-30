@@ -20,6 +20,7 @@ const ALLOWED_CAST_TYPES: ReadonlySet<string> = new Set([
   'json',
   'jsonb',
   'uuid',
+  'vector',
 ]);
 
 /** Checks a `attribute::type` cast against the allowlist. */

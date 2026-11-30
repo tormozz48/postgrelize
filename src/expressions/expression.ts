@@ -3,6 +3,7 @@ import type { Cast, Col, Filter, Fn } from './call-expressions.ts';
 import type { Case } from './case-expression.ts';
 import type { Excluded, Json, Where } from './condition-expressions.ts';
 import type { Literal } from './methods.ts';
+import type { Operation } from './operation-expression.ts';
 import type { Exists, Subquery } from './query-expressions.ts';
 import type { Over, Tuple } from './row-expressions.ts';
 
@@ -44,6 +45,8 @@ export interface SqlExpressionVisitor<R> {
   visitArraySlice(expression: ArraySlice): R;
   /** Visits a {@link GroupingClause}. */
   visitGroupingClause(expression: GroupingClause): R;
+  /** Visits a {@link Operation}. */
+  visitOperation(expression: Operation): R;
 }
 
 // Shared through the global symbol registry so that expressions built by another copy of the

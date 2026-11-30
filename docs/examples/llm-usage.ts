@@ -229,7 +229,7 @@ export const run = async (sequelize: Sequelize): Promise<void> => {
   // #region aggregates
   // (array_agg("User"."id" ORDER BY "User"."email" DESC))[1:3]
   const ids = arraySlice(arrayAgg<number>('id', { orderBy: [['email', 'DESC']] }), 1, 3);
-  const emails = stringAgg('email', ', ', { orderBy: ['email'] }); // also jsonbAgg(); distinct: true
+  const emails = stringAgg('email', ', ', { orderBy: ['email'] }); // also jsonbAgg(), jsonbObjectAgg()
   const dimensions = ['active']; // may be built at run time
   const totals = await User.findAll({
     attributes: [

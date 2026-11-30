@@ -2,7 +2,8 @@ import type { WithOption } from './cte-builder.ts';
 import type { JoinSources } from './join-source-builder.ts';
 import type { Order } from './select-options.ts';
 import type { JoinsOption } from './source-options.ts';
-import type { SqlValue, WhereOptions } from './where-options.ts';
+import type { SqlExpression } from '../expressions/expression.ts';
+import type { WhereOptions } from './where-options.ts';
 
 /**
  * A SELECT over sources instead of a model, for {@link Sequelize.select} and
@@ -28,11 +29,11 @@ export type SourceQueryOptions = Readonly<{
    * Selected columns: `'alias.column'`, `'alias.*'`, expressions or `[column or expression, name]`.
    * @defaultValue every column
    */
-  attributes?: readonly (string | SqlValue | readonly [string | SqlValue, string])[];
+  attributes?: readonly (string | SqlExpression | readonly [string | SqlExpression, string])[];
   /** Condition. A column of a source is a `'$alias.column$'` key or `where(col('alias.column'), …)`; a bare `'a.b'` key is a JSON path, as in finders. */
   where?: WhereOptions;
   /** `GROUP BY` columns or expressions. */
-  group?: string | SqlValue | readonly (string | SqlValue)[];
+  group?: string | SqlExpression | readonly (string | SqlExpression)[];
   /** `HAVING` condition. */
   having?: WhereOptions;
   /** `ORDER BY`, as in finders. */

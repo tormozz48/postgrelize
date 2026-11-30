@@ -24,6 +24,7 @@ export const OPTION_GROUPS: readonly OptionGroup[] = [
       'SetOperationOptions',
       'WindowOptions',
       'AggregateCallOptions',
+      'OrderedSetOptions',
       'JsonTableOptions',
       'JsonTableColumnOptions',
       'JoinOptions',

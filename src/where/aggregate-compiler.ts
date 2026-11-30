@@ -18,18 +18,18 @@ export class AggregateCompiler {
     this.#windows = windows;
   }
 
-  /** `name([DISTINCT] args [ORDER BY ...])`. */
+  /** `name([DISTINCT] args [ORDER BY ...]) [WITHIN GROUP (ORDER BY ...)]`. */
   aggregate(compiler: ExprConverter, value: Aggregate): ExprNode {
     const { distinct, orderBy = [] } = value.options;
+    const order = (item: unknown) => this.#windows.orderItem(compiler, item);
     const args = value.args.map((arg) => this.#windows.target(compiler, arg));
     return {
       kind: 'fn',
       name: value.name,
       args: value.separator === undefined ? args : [...args, inlineLiteral(value.separator)],
       ...(distinct === true ? { distinct: true } : {}),
-      ...(orderBy.length === 0
-        ? {}
-        : { orderBy: orderBy.map((item) => this.#windows.orderItem(compiler, item)) }),
+      ...(orderBy.length === 0 ? {} : { orderBy: orderBy.map(order) }),
+      ...(value.withinGroup === undefined ? {} : { withinGroup: value.withinGroup.map(order) }),
     };
   }
 

@@ -22,6 +22,7 @@ import type {
   GroupingClause,
 } from '../expressions/aggregate-expressions.ts';
 import { Op } from '../expressions/op.ts';
+import type { Operation } from '../expressions/operation-expression.ts';
 import { AggregateCompiler } from './aggregate-compiler.ts';
 import { CaseCompiler } from './case-compiler.ts';
 import { ComparisonCompiler } from './comparison-compiler.ts';
@@ -242,6 +243,18 @@ export class WhereCompiler implements SqlExpressionVisitor<ExprNode> {
   /** @internal */
   visitGroupingClause(value: GroupingClause): ExprNode {
     return aggregates.clause(this, value);
+  }
+
+  /** @internal */
+  visitOperation(value: Operation): ExprNode {
+    const items = value.operands.map((operand) =>
+      operand instanceof SqlExpression ? operand.accept(this) : inlineLiteral(operand),
+    );
+    // parenthesized, so that the operator never binds to a neighbour of another precedence
+    return {
+      kind: 'list',
+      items: [items.reduce((left, right) => ast.binary(value.operator, left, right))],
+    };
   }
 
   /** @internal */

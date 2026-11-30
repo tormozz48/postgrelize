@@ -12,6 +12,8 @@ import {
   grouping,
   groupingSets,
   jsonbAgg,
+  jsonbObjectAgg,
+  jsonObjectAgg,
   rollup,
   stringAgg,
   where,
@@ -77,6 +79,36 @@ describe('ordered aggregates', () => {
       expect(rows).toEqual([
         { region: 'eu', latest: [2, 3, 1], products: 'a, b, c', amounts: [8, 4, 2, 1] },
         { region: 'us', latest: [5], products: 'b', amounts: [16] },
+      ]);
+    }));
+
+  it('builds JSON objects with jsonbObjectAgg and jsonObjectAgg', () =>
+    withData(async ({ Sale }) => {
+      const byProduct = jsonbObjectAgg<number>('product', 'amount', { orderBy: ['id'] });
+      const rows = await Sale.findAll({
+        attributes: [
+          'region',
+          [byProduct, 'last'],
+          [
+            filter(jsonObjectAgg('product', col('amount'), { orderBy: ['id'] }), {
+              amount: { [Op.gt]: 2 },
+            }),
+            'large',
+          ],
+          [jsonbObjectAgg('region', 'region', { distinct: true }), 'regions'],
+        ],
+        group: ['region'],
+        order: ['region'],
+        raw: true,
+      });
+      expect(rows).toEqual([
+        {
+          region: 'eu',
+          last: { a: 4, b: 2, c: 8 },
+          large: { a: 4, c: 8 },
+          regions: { eu: 'eu' },
+        },
+        { region: 'us', last: { b: 16 }, large: { b: 16 }, regions: { us: 'us' } },
       ]);
     }));
 

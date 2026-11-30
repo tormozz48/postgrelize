@@ -1,7 +1,8 @@
 import { SqlExpression, type SqlExpressionVisitor } from './expression.ts';
 
 /**
- * Options of {@link arrayAgg}, {@link stringAgg} and {@link jsonbAgg}. PostgreSQL extension.
+ * Options of {@link arrayAgg}, {@link stringAgg}, {@link jsonbAgg}, {@link jsonbObjectAgg} and
+ * {@link jsonObjectAgg}. PostgreSQL extension.
  *
  * @postgrelize
  * @example
@@ -44,9 +45,11 @@ export type ExpressionResult<E> = E extends {
   : never;
 
 /**
- * Aggregate call with `DISTINCT` / `ORDER BY` inside it, or `GROUPING(...)`. Strings among the
- * arguments are attribute names. Created by {@link arrayAgg}, {@link stringAgg},
- * {@link jsonbAgg} and {@link grouping}. PostgreSQL extension.
+ * Aggregate call with `DISTINCT` / `ORDER BY` inside it, an ordered-set aggregate with
+ * `WITHIN GROUP`, or `GROUPING(...)`. Strings among the arguments are attribute names. Created by
+ * {@link arrayAgg}, {@link stringAgg}, {@link jsonbAgg}, {@link jsonbObjectAgg},
+ * {@link jsonObjectAgg}, {@link percentileCont}, {@link percentileDisc}, {@link mode} and
+ * {@link grouping}. PostgreSQL extension.
  *
  * @postgrelize
  * @example
@@ -67,24 +70,29 @@ export class Aggregate<T = unknown> extends SqlExpression {
   readonly options: AggregateCallOptions;
   /** @internal Separator of `string_agg`: written as a literal, not read as an attribute. */
   readonly separator: string | undefined;
+  /** @internal `WITHIN GROUP (ORDER BY ...)` items of an ordered-set aggregate. */
+  readonly withinGroup: readonly unknown[] | undefined;
 
   /**
    * @param name - Function name.
    * @param args - Attribute names or expressions.
    * @param options - `DISTINCT` and `ORDER BY`.
    * @param separator - Separator of `string_agg`.
+   * @param withinGroup - `WITHIN GROUP` order items of an ordered-set aggregate.
    */
   constructor(
     name: string,
     args: readonly unknown[],
     options: AggregateCallOptions = {},
     separator?: string,
+    withinGroup?: readonly unknown[],
   ) {
     super();
     this.name = name;
     this.args = args;
     this.options = options;
     this.separator = separator;
+    this.withinGroup = withinGroup;
     Object.freeze(this);
   }
 

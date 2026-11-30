@@ -81,6 +81,16 @@ The condition is an ordinary `where`: attribute names resolve to the queried mod
 
 Finders do not derive row types from `attributes` (as in v6). Each expression carries the type of its value, read with `ExpressionResult<typeof expr>`; the element type is the one you declare (`arrayAgg<number>`) and is not checked against the database. The driver returns `bigint` and `numeric` array elements as strings, and arrays of enum types as one string.
 
+`jsonbObjectAgg(key, value)` and `jsonObjectAgg(key, value)` build one object from the rows, with the same options. They return `NULL` for no rows, so wrap them in `fn('coalesce', …, cast('{}', 'jsonb'))` for an empty object. PostgreSQL rejects a `NULL` key; of duplicate keys `jsonb` keeps the last.
+
+<<< @/examples/aggregates.ts#object{ts}
+
+## Ordered-set aggregates (`WITHIN GROUP`) <Ext />
+
+`percentileCont(fraction, orderBy)` is `percentile_cont(fraction) WITHIN GROUP (ORDER BY …)`: the continuous percentile, interpolated between values (the median for `0.5`). `percentileDisc(fraction, orderBy)` returns the first value that reaches the fraction, so the result is always one of the values. `mode(orderBy)` is the most frequent value. Each takes `{ desc: true }` to sort the values in descending order. The fraction is a bound parameter cast to `double precision`; PostgreSQL rejects one outside 0..1. `orderBy` is an attribute name or an expression such as `col('c.businessHours')`. They compose with `filter()`, `cast()`, `group` (also grouping sets) and `sequelize.select`, and return `NULL` when no row is aggregated. Supported by every PostgreSQL version postgrelize supports.
+
+<<< @/examples/aggregates.ts#ordered-set{ts}
+
 ## `ROLLUP`, `CUBE` and `GROUPING SETS` <Ext />
 
 `rollup(items)`, `cube(items)` and `groupingSets(sets)` are `group` items, and `grouping(...items)` is the `GROUPING()` function for `attributes`, `having` and `order`. Each takes plain arrays, so the list can be built at run time. A nested list is one parenthesized group; `[]` in `groupingSets` is the grand total. An empty list of items or sets throws. They work in finders and `Model.subquery()`.

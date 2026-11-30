@@ -291,7 +291,7 @@ const [changed, updated = []] = await User.update(
 - `returning: true` on `update` / `destroy` returns instances. `returningOld: true` adds `instance.oldValues` (PostgreSQL 18+ only).
 - v6 `bulkCreate` options `updateOnDuplicate` with `conflictAttributes`, and `ignoreDuplicates`, still work.
 
-More: `Model.update(values, { where, from: { d: Delivery } })` (UPDATE ... FROM), `Model.destroy({ where, using })`, `Model.insertFrom(subquery, { columns })`, `Model.merge({ source, on, whenMatched, whenNotMatched, whenNotMatchedBySource, returning })` (MERGE, PostgreSQL 17+ for `returning`):
+More: `Model.update(values, { where, from: { d: Delivery } })` (UPDATE ... FROM), `Model.update({ col: subquery }, { as: 't', where })` (a value can be a one-column, one-row `Model.subquery` / `sequelize.subquery`; `as` names the target so `col('t.attr')` correlates in values and `where`, also inside `exists()`; not with `individualHooks`), `Model.destroy({ where, using })`, `Model.insertFrom(subquery, { columns })`, `Model.merge({ source, on, whenMatched, whenNotMatched, whenNotMatchedBySource, returning })` (MERGE, PostgreSQL 17+ for `returning`):
 
 Example: `docs/examples/merge-returning.ts` in the repository (`Stock.merge({ source: [{ sku: 'a', qty: 3 }], on: { sku: col('source.sku') }, whenMatched: { update: { qty: col('source.qty') } }, whenNotMatched: { insert: true }, returning: true })` resolves to `{ rows: [{ action, instance }] }`).
 
@@ -299,12 +299,12 @@ Example: `docs/examples/merge-returning.ts` in the repository (`Stock.merge({ so
 
 `Model.subquery(findOptions)` builds an embeddable SELECT (use in `Op.in`, attributes, `exists()`). `with: { name: { query, recursive?, materialized? } }` adds CTEs to finders/`count`; `source: 'cte'` reads from one. Window functions through `over(...)`; aggregate `FILTER (WHERE ...)` through `filter(fn('count', col('*')), { published: true })` in `attributes` / `having` / `order` (condition is a normal `where`; `col('*')`, not the string `'*'`; `COUNT(DISTINCT x)` is `fn('count', fn('distinct', col('x')))`; bigint results are strings; wraps in `over()`); `distinctOn`. Recursive CTE example: `docs/examples/advanced-queries.ts` (region `recursive-cte`) in the repository.
 
-Ordered aggregates `arrayAgg` / `stringAgg` / `jsonbAgg` (`{ distinct, orderBy }`), `arraySlice(expr, from, to)`, and `rollup` / `cube` / `groupingSets` in `group` with `grouping()`; they work in finders and `Model.subquery`. Strings are attribute names. Value types: `ExpressionResult<typeof expr>`. Do not use `literal()` for these.
+Ordered aggregates `arrayAgg` / `stringAgg` / `jsonbAgg` / `jsonbObjectAgg(key, value)` / `jsonObjectAgg` (`{ distinct, orderBy }`), `arraySlice(expr, from, to)`, and `rollup` / `cube` / `groupingSets` in `group` with `grouping()`; they work in finders and `Model.subquery`. Ordered-set aggregates: `percentileCont(0.5, 'hours')`, `percentileDisc(0.9, col('c.hours'), { desc: true })`, `mode('status')` render `... WITHIN GROUP (ORDER BY ...)` (fraction bound) and compose with `filter()` / `cast()`. Strings are attribute names. Value types: `ExpressionResult<typeof expr>`. Do not use `literal()` for these. `operation('||', a, ' ', b)` renders `(a || ' ' || b)`; operators `||`, `+`, `-` only. String and number operands are constants written as escaped literals (not attribute names: use `col()`), so `fn('to_tsvector', 'english', operation('||', fn('coalesce', col('subject'), ''), ' ', col('body')))` matches an expression index. `vectorDistance(col('embedding'), [0.1, 0.2], 'cosine')` is pgvector `<=>` with the vector bound and cast to `vector` (`l2` `<->`, `innerProduct` `<#>`, `l1` `<+>`); use it in `order` with `limit`.
 
 ```ts
 // (array_agg("User"."id" ORDER BY "User"."email" DESC))[1:3]
 const ids = arraySlice(arrayAgg<number>('id', { orderBy: [['email', 'DESC']] }), 1, 3);
-const emails = stringAgg('email', ', ', { orderBy: ['email'] }); // also jsonbAgg(); distinct: true
+const emails = stringAgg('email', ', ', { orderBy: ['email'] }); // also jsonbAgg(), jsonbObjectAgg()
 const dimensions = ['active']; // may be built at run time
 const totals = await User.findAll({
   attributes: [
@@ -332,7 +332,7 @@ const fromStream = await Event.copyFrom(readEvents(), { columns: ['kind', 'paylo
 // fromArray === 2, fromStream === 1000; createdAt / updatedAt are filled in
 ```
 
-`Model.copyTo(options)` streams `COPY ... TO STDOUT` (async iterable of Buffer). `await sequelize.listen('channel', (payload) => ...)` returns an `unlisten` function; `sequelize.notify(channel, payload, { transaction })` delivers on commit. `transaction.advisoryLock(key)` / `tryAdvisoryLock(key)` take transaction-level advisory locks (also `(int4, int4)`, unhashed, and `{ shared, session }` with `advisoryUnlock`); `sequelize.withAdvisoryLock(key, fn)` runs `fn` in a transaction holding the lock.
+`Model.copyTo(options)` streams `COPY ... TO STDOUT` (async iterable of Buffer). `await sequelize.listen('channel', (payload) => ...)` returns an `unlisten` function; `sequelize.notify(channel, payload, { transaction })` delivers on commit. `transaction.advisoryLock(key)` / `tryAdvisoryLock(key)` take transaction-level advisory locks (also `(int4, int4)`, unhashed, and `{ shared, session }` with `advisoryUnlock`); keys may be `hashtext(text)` (also either key of a pair) or `hashtextextended(text, seed)`, the same lock as raw `pg_advisory_xact_lock(hashtext(...))`; `sequelize.withAdvisoryLock(key, fn)` runs `fn` in a transaction holding the lock.
 
 ## Raw queries
 

@@ -5,6 +5,8 @@ import {
   arrayAgg,
   arraySlice,
   grouping,
+  jsonObjectAgg,
+  jsonbObjectAgg,
   rollup,
   stringAgg,
   type Sequelize,
@@ -52,6 +54,8 @@ describe('payloads in aggregates and grouping', () => {
           fc.pre(!name.includes('.') && !name.includes('::') && !name.startsWith('$'));
           const queries = [
             { attributes: [[arrayAgg(name), 'x']] },
+            { attributes: [[jsonbObjectAgg(name, 'id'), 'x']] },
+            { attributes: [[jsonObjectAgg('id', name), 'x']] },
             { attributes: [[arrayAgg('id', { orderBy: [name] }), 'x']] },
             { attributes: [[grouping(name), 'x']], group: [rollup([name])] },
           ];
@@ -75,5 +79,20 @@ describe('payloads in aggregates and grouping', () => {
         expect(() => arraySlice(arrayAgg('id'), payload as never)).toThrow('slice bound');
         expect(() => arraySlice(arrayAgg('id'), 1, payload as never)).toThrow('slice bound');
       }
+    }));
+});
+
+describe('payloads in the alias of an update target', () => {
+  it('quotes `as` as an identifier', () =>
+    withCanary(async ({ sequelize }) => {
+      const Note = await defineNote(sequelize);
+      const check = async (as: string) => {
+        await settle(Note.update({ body: 'a' }, { as, where: { body: 'a' }, returning: true }));
+      };
+      for (const payload of PAYLOADS) {
+        await check(payload);
+      }
+      await fc.assert(fc.asyncProperty(identifier(), check), propertyParameters());
+      expect(await Note.count()).toBe(2);
     }));
 });

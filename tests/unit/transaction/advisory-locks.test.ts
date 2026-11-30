@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ConnectionManager } from '../../../src/connection/connection-manager.ts';
 import { AdvisoryLocks } from '../../../src/transaction/advisory-locks.ts';
+import { col, fn, hashtext, hashtextextended } from '../../../src/index.ts';
 
 const setup = () => {
   const sent: unknown[] = [];
@@ -71,6 +72,54 @@ describe('AdvisoryLocks SQL', () => {
   ])('rejects the pair (%s, %s) before running SQL', async (first, second) => {
     const { sent, locks } = setup();
     await expect(locks.lock([first, second as number])).rejects.toThrow(TypeError);
+    expect(sent).toEqual([]);
+  });
+});
+
+describe('AdvisoryLocks hashtext keys', () => {
+  it('binds the text of hashtext() and hashtextextended() keys', async () => {
+    const { sent, locks } = setup();
+    await locks.lock([hashtext('ns:42')]);
+    await locks.tryLock([hashtextextended('ns:42', 7), { shared: true }]);
+    await locks.lock([hashtextextended('x', 9n), { session: true }]);
+    await locks.unlock([hashtext('ns:42'), 7, { session: true }]);
+    await locks.lock([3, hashtext('b')]);
+    await locks.lock([hashtext('a'), hashtext('b'), { shared: true }]);
+    expect(sent).toEqual([
+      { text: 'SELECT pg_advisory_xact_lock(hashtext($1)) AS "lock"', values: ['ns:42'] },
+      {
+        text: 'SELECT pg_try_advisory_xact_lock_shared(hashtextextended($1, $2::bigint)) AS "locked"',
+        values: ['ns:42', '7'],
+      },
+      {
+        text: 'SELECT pg_advisory_lock(hashtextextended($1, $2::bigint)) AS "lock"',
+        values: ['x', '9'],
+      },
+      {
+        text: 'SELECT pg_advisory_unlock(hashtext($1), $2::int4) AS "unlocked"',
+        values: ['ns:42', '7'],
+      },
+      {
+        text: 'SELECT pg_advisory_xact_lock($1::int4, hashtext($2)) AS "lock"',
+        values: ['3', 'b'],
+      },
+      {
+        text: 'SELECT pg_advisory_xact_lock_shared(hashtext($1), hashtext($2)) AS "lock"',
+        values: ['a', 'b'],
+      },
+    ]);
+  });
+
+  it.each([
+    ['another function', [fn('md5', 'x')]],
+    ['an expression as text', [hashtext(col('name'))]],
+    ['an extra hashtext argument', [fn('hashtext', 'x', 'y')]],
+    ['a non-integer seed', [hashtextextended('x', 1.5)]],
+    ['hashtextextended in a pair', [hashtextextended('x'), 1]],
+    ['another function in a pair', [1, fn('md5', 'x')]],
+  ])('rejects %s before running SQL', async (_name, args) => {
+    const { sent, locks } = setup();
+    await expect(locks.lock(args as never)).rejects.toThrow(TypeError);
     expect(sent).toEqual([]);
   });
 });

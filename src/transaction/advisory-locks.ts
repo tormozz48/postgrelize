@@ -1,7 +1,11 @@
 import type { ConnectionManager, ExecuteOptions } from '../connection/connection-manager.ts';
+import { Fn } from '../expressions/call-expressions.ts';
 
-/** Advisory lock key: a 64-bit integer, or a string hashed by PostgreSQL. */
-export type AdvisoryLockKey = number | bigint | string;
+/**
+ * Advisory lock key: a 64-bit integer, a string hashed by PostgreSQL with `hashtextextended(key, 0)`,
+ * or a {@link hashtext} / {@link hashtextextended} call of a string.
+ */
+export type AdvisoryLockKey = number | bigint | string | Fn;
 
 /**
  * Options of the advisory lock methods of {@link Transaction}.
@@ -31,7 +35,7 @@ export type AdvisoryLockOptions = Readonly<{
 /** @internal Arguments of the lock methods: one key, or two `int4` keys, then the options. */
 export type AdvisoryLockArgs = readonly [
   key: AdvisoryLockKey,
-  second?: number | AdvisoryLockOptions,
+  second?: number | Fn | AdvisoryLockOptions,
   third?: AdvisoryLockOptions,
 ];
 
@@ -42,6 +46,9 @@ type LockCall = Readonly<{
 }>;
 
 const INT4_LIMIT = 2 ** 31;
+
+// Adds a bound value and returns its placeholder.
+const bind = (values: string[], value: string): string => `$${values.push(value)}`;
 
 /** Advisory locks taken on the connection of one transaction. */
 export class AdvisoryLocks {
@@ -117,25 +124,65 @@ export class AdvisoryLocks {
   }
 
   static #parse([key, second, third]: AdvisoryLockArgs): LockCall {
-    if (second === undefined || (typeof second === 'object' && second !== null)) {
-      return {
-        params: typeof key === 'string' ? 'hashtextextended($1, 0)' : '$1::bigint',
-        values: [String(key)],
-        options: second ?? {},
-      };
+    const values: string[] = [];
+    if (
+      second === undefined ||
+      (typeof second === 'object' && second !== null && !(second instanceof Fn))
+    ) {
+      return { params: AdvisoryLocks.#single(key, values), values, options: second ?? {} };
     }
+    const first = AdvisoryLocks.#pairKey(key, values);
     return {
-      params: '$1::int4, $2::int4',
-      values: [AdvisoryLocks.#int4(key), AdvisoryLocks.#int4(second)],
+      params: `${first}, ${AdvisoryLocks.#pairKey(second, values)}`,
+      values,
       options: third ?? {},
     };
   }
 
-  // A string is never hashed or coerced here: the pair must name the same lock as raw SQL does.
-  static #int4(key: unknown): string {
-    if (!Number.isInteger(key) || (key as number) < -INT4_LIMIT || (key as number) >= INT4_LIMIT) {
-      throw new TypeError(`Advisory lock keys of a pair must be int4 integers, got ${String(key)}`);
+  static #single(key: AdvisoryLockKey, values: string[]): string {
+    if (key instanceof Fn) {
+      return AdvisoryLocks.#hash(key, values);
     }
-    return String(key);
+    return typeof key === 'string'
+      ? `hashtextextended(${bind(values, key)}, 0)`
+      : `${bind(values, String(key))}::bigint`;
+  }
+
+  // A string is never hashed or coerced here: the pair must name the same lock as raw SQL does.
+  static #pairKey(key: unknown, values: string[]): string {
+    if (key instanceof Fn && key.fn === 'hashtext') {
+      return AdvisoryLocks.#hash(key, values);
+    }
+    if (!Number.isInteger(key) || (key as number) < -INT4_LIMIT || (key as number) >= INT4_LIMIT) {
+      throw new TypeError(
+        `Advisory lock keys of a pair must be int4 integers or hashtext() keys, got ${String(key)}`,
+      );
+    }
+    return `${bind(values, String(key))}::int4`;
+  }
+
+  // Only the two hash functions over a bound string: a key never carries other SQL.
+  static #hash(key: Fn, values: string[]): string {
+    const [text, seed, ...rest] = key.args;
+    const valid =
+      typeof text === 'string' &&
+      rest.length === 0 &&
+      (key.fn === 'hashtext' ? seed === undefined : key.fn === 'hashtextextended');
+    if (!valid) {
+      throw new TypeError(
+        'An advisory lock key must be hashtext() or hashtextextended() of a string',
+      );
+    }
+    const hashed = bind(values, text);
+    return key.fn === 'hashtext'
+      ? `hashtext(${hashed})`
+      : `hashtextextended(${hashed}, ${bind(values, AdvisoryLocks.#seed(seed))}::bigint)`;
+  }
+
+  static #seed(seed: unknown): string {
+    if (typeof seed !== 'bigint' && !Number.isSafeInteger(seed)) {
+      throw new TypeError(`The hashtextextended() seed must be an integer, got ${String(seed)}`);
+    }
+    return String(seed);
   }
 }
