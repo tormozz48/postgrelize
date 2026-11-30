@@ -5,6 +5,12 @@ services:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: postgrelize
+      # Inside the tmpfs below. The images declare their data volume at /var/lib/postgresql/data
+      # (up to 17) or /var/lib/postgresql (18+); the default PGDATA of 16/17 would land on a disk volume.
+      PGDATA: /var/lib/postgresql/pgz
+    # Test server only: data is thrown away with the container, so durability is not needed.
+    command:
+      ['postgres', '-c', 'fsync=off', '-c', 'synchronous_commit=off', '-c', 'full_page_writes=off']
     ports:
       - '54329:5432'
     healthcheck:

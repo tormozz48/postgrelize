@@ -109,7 +109,8 @@ Young project (first release November 2026), built with AI coding agents under t
 
 ```bash
 npm ci
-npm run db:up        # PostgreSQL 16 in Docker on port 54329
+npm run db:up        # PostgreSQL 16 in Docker on port 54329 (native architecture, data in tmpfs)
+npm run db:clean     # list databases left by killed test runs (`-- --drop` drops them)
 npm run lint && npm run format:check && npm run typecheck
 npm test             # unit + integration + differential (vs sequelize@6)
 npm run build && npm run test:build

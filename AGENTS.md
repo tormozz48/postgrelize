@@ -24,7 +24,8 @@ Rules for anyone continuing this package, human or AI agent. Read it fully befor
 
 ```bash
 npm ci
-npm run db:up          # PostgreSQL in Docker on localhost:54329 (PGZ_PG_VERSION=17 to switch)
+npm run db:up          # PostgreSQL in Docker on localhost:54329 (PGZ_PG_VERSION=17 to switch); native arch, tmpfs, fsync off
+npm run db:clean       # list pgz_* databases left by killed runs; `-- --drop` drops them (only when no tests run)
 npm run lint           # oxlint, must exit 0 (warnings allowed, errors not)
 npm run format:check   # oxfmt; `npm run format` to fix
 npm run typecheck      # tsc --noEmit, strict
