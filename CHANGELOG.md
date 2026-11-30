@@ -40,14 +40,14 @@ Entries link the pull request and, for roadmap work, the stage name and the ADR 
 
 ### Added
 
-- `Model.update` accepts a subquery from `Model.subquery()` / `sequelize.subquery()` as a value in its types (`SET "column" = (SELECT …)`); documented and tested. ADR-043.
-- `as` option of `Model.update` names the updated table, so `col('alias.attr')` correlates in values and `where`. PostgreSQL extension, ADR-043.
-- `jsonbObjectAgg` and `jsonObjectAgg` aggregates (`distinct`, `orderBy`). PostgreSQL extensions.
-- Ordered-set aggregates `percentileCont`, `percentileDisc` and `mode` (`WITHIN GROUP (ORDER BY …)`, `desc`); they compose with `filter()`, `cast()` and grouping sets. ddt Stage 32, ADR-044.
-- `hashtext(text)` and `hashtextextended(text, seed)` helpers; advisory lock methods and `withAdvisoryLock` take them as keys (`hashtext` also in the `(int4, int4)` form), naming the same lock as raw `pg_advisory_xact_lock(hashtext(...))`. ddt Stage 25, ADR-044.
-- `operation(operator, ...operands)`: `||`, `+` and `-` over expressions with constants written as escaped literals, so text, `tsvector` and `tsquery` concatenations match expression indexes. ddt Stage 44, ADR-044.
-- `vectorDistance(column, vector, metric)`: pgvector `<->`, `<=>`, `<#>` and `<+>` with the query vector bound and cast to `vector`, for `order` and `attributes`; `vector` in the `'attr::type'` cast allowlist. ddt Stage 49, ADR-044.
-- `sequelize.select` and `sequelize.subquery` accept every expression (aggregates, `operation()`, `vectorDistance()`) in `attributes` and `group`. ADR-044.
+- `Model.update` accepts a subquery from `Model.subquery()` / `sequelize.subquery()` as a value in its types (`SET "column" = (SELECT …)`); documented and tested. ADR-043. ([#384](https://github.com/tormozz48/postgrelize/pull/384))
+- `as` option of `Model.update` names the updated table, so `col('alias.attr')` correlates in values and `where`. PostgreSQL extension, ADR-043. ([#384](https://github.com/tormozz48/postgrelize/pull/384))
+- `jsonbObjectAgg` and `jsonObjectAgg` aggregates (`distinct`, `orderBy`). PostgreSQL extensions. ([#384](https://github.com/tormozz48/postgrelize/pull/384))
+- Ordered-set aggregates `percentileCont`, `percentileDisc` and `mode` (`WITHIN GROUP (ORDER BY …)`, `desc`); they compose with `filter()`, `cast()` and grouping sets. ddt Stage 32, ADR-044. ([#384](https://github.com/tormozz48/postgrelize/pull/384))
+- `hashtext(text)` and `hashtextextended(text, seed)` helpers; advisory lock methods and `withAdvisoryLock` take them as keys (`hashtext` also in the `(int4, int4)` form), naming the same lock as raw `pg_advisory_xact_lock(hashtext(...))`. ddt Stage 25, ADR-044. ([#384](https://github.com/tormozz48/postgrelize/pull/384))
+- `operation(operator, ...operands)`: `||`, `+` and `-` over expressions with constants written as escaped literals, so text, `tsvector` and `tsquery` concatenations match expression indexes. ddt Stage 44, ADR-044. ([#384](https://github.com/tormozz48/postgrelize/pull/384))
+- `vectorDistance(column, vector, metric)`: pgvector `<->`, `<=>`, `<#>` and `<+>` with the query vector bound and cast to `vector`, for `order` and `attributes`; `vector` in the `'attr::type'` cast allowlist. ddt Stage 49, ADR-044. ([#384](https://github.com/tormozz48/postgrelize/pull/384))
+- `sequelize.select` and `sequelize.subquery` accept every expression (aggregates, `operation()`, `vectorDistance()`) in `attributes` and `group`. ADR-044. ([#384](https://github.com/tormozz48/postgrelize/pull/384))
 
 ## [1.15.0] - 2026-11-28
 
