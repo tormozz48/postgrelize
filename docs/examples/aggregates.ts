@@ -4,11 +4,15 @@ import {
   arrayAgg,
   arraySlice,
   col,
+  filter,
   fn,
   grouping,
   groupingSets,
   jsonbAgg,
   jsonbObjectAgg,
+  mode,
+  percentileCont,
+  percentileDisc,
   rollup,
   stringAgg,
   where,
@@ -96,6 +100,26 @@ export const run = async (sequelize: Sequelize): Promise<void> => {
   });
   const small = await Order.count({ where: { amount: { [Op.lt]: grandTotal } } });
   // #endregion grouping-sets
+
+  // #region ordered-set
+  // percentile_cont(CAST($1 AS double precision)) WITHIN GROUP (ORDER BY "Order"."amount")
+  const medians = await Order.findAll({
+    attributes: [
+      'region',
+      [percentileCont(0.5, 'amount'), 'median'],
+      [filter(percentileCont(0.5, 'amount'), { item: 'pen' }), 'penMedian'],
+      [percentileDisc<number>(0.5, 'amount', { desc: true }), 'upper'],
+      [mode<string>('item'), 'usualItem'],
+    ],
+    group: ['region'],
+    order: [['region', 'ASC']],
+    raw: true,
+  });
+  // #endregion ordered-set
+  expectEqual(medians, [
+    { region: 'eu', median: 3, penMedian: 2, upper: 3, usualItem: 'pen' },
+    { region: 'us', median: 2, penMedian: null, upper: 2, usualItem: 'ink' },
+  ]);
 
   expectEqual(summary[0], {
     region: 'eu',

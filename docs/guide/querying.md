@@ -55,6 +55,18 @@ PostgreSQL operators that Sequelize v6 leaves to `literal()` have first-class `O
 
 <<< @/examples/operator-helpers.ts#trigram{ts}
 
+### Operator expressions <Ext />
+
+`operation(operator, ...operands)` applies `||` (text, array, `tsvector` and `tsquery` concatenation), `+` or `-` left to right and wraps the result in parentheses: `operation('||', a, ' ', b)` is `(a || ' ' || b)`. Operands are expressions (`col()`, `fn()`, subqueries, aggregates, another `operation()`) or constants. String and number constants are written into the SQL as escaped literals, never as `$n` and never as attribute names, so the expression stays equal to the one of an expression index (`to_tsvector('english', …)`, `gin_trgm_ops`) and PostgreSQL can use the index; redundant parentheses do not prevent the match. Use it in `attributes`, `where(...)`, `order`, inside `fn()` and `caseWhen`, and as a `Model.update` value. Other operators, `null` and objects throw.
+
+<<< @/examples/operator-helpers.ts#operation{ts}
+
+### pgvector distance <Ext />
+
+`vectorDistance(column, vector, metric)` is the pgvector distance `column <-> CAST($1 AS vector)`: `l2` (`<->`, the default), `cosine` (`<=>`), `innerProduct` (`<#>`, the negative inner product) or `l1` (`<+>`, pgvector 0.7+). The query vector is a number list (sent as its text form `[1,2,3]`), that text, or an expression; it is one bound parameter. In `order` with a `limit` the planner can use an HNSW or IVFFlat index built with the matching operator class (`vector_l2_ops`, `vector_cosine_ops`, …). Needs `CREATE EXTENSION vector`; `'attr::vector'` where keys are allowed too.
+
+<<< @/examples/pgvector.ts#vector-distance{ts}
+
 ## Selecting, ordering and paginating
 
 `attributes` selects columns (`['id', 'code']`, `{ exclude: [...] }`, `{ include: [...] }`, or `[expression, 'alias']` pairs). `order` takes `[attribute, direction]` pairs, expressions, and nested association paths. Directions are allow-listed: `ASC`, `DESC`, optionally with `NULLS FIRST` / `NULLS LAST`.

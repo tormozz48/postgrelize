@@ -266,8 +266,9 @@ export class Transaction {
   advisoryLock(key: AdvisoryLockKey, options?: AdvisoryLockOptions): Promise<void>;
   /**
    * Takes the advisory lock named by two 32-bit integers (`pg_advisory_xact_lock(int4, int4)`),
-   * waiting until it is free. Integers are passed as they are, never hashed; `hashtext(text)` is hashed by PostgreSQL, as in raw SQL. This key space is
-   * separate from the one-key form. PostgreSQL extension.
+   * waiting until it is free. Integers are passed as they are, never hashed; `hashtext(text)` is
+   * hashed by PostgreSQL, as in raw SQL. This key space is separate from the one-key form.
+   * PostgreSQL extension.
    *
    * @postgrelize
    * @param key1 - First `int4` key, or a {@link hashtext} key.

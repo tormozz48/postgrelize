@@ -2,7 +2,9 @@ import {
   DataTypes,
   Op,
   col,
+  fn,
   jsonbPath,
+  operation,
   plainToTsQuery,
   toTsVector,
   trigramDistance,
@@ -99,4 +101,29 @@ export const run = async (sequelize: Sequelize): Promise<void> => {
   });
   // #endregion trigram
   expectNames(similar, 'dog');
+
+  // #region operation
+  // to_tsvector('english', (coalesce("name", '') || ' ' || "body")): the expression of an index
+  // created on to_tsvector('english', coalesce(name, '') || ' ' || body)
+  const document = fn(
+    'to_tsvector',
+    'english',
+    operation('||', fn('coalesce', col('name'), ''), ' ', col('body')),
+  );
+  const matched = await Doc.findAll({
+    where: where(document, Op.match, fn('plainto_tsquery', 'english', 'dog home')),
+  });
+  const labels = await Doc.findAll({
+    attributes: [
+      [operation('||', col('name'), ': ', col('body')), 'label'],
+      [operation<number>('-', fn('length', col('body')), fn('length', col('name'))), 'rest'],
+    ],
+    order,
+    raw: true,
+  });
+  // #endregion operation
+  expectNames(matched, 'dog');
+  if (JSON.stringify(labels[1]) !== JSON.stringify({ label: 'dog: A dog ran home', rest: 11 })) {
+    throw new Error(`unexpected labels: ${JSON.stringify(labels)}`);
+  }
 };

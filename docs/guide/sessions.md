@@ -55,7 +55,7 @@ Outside a transaction the query runs in its own short transaction, so the value 
 
 Advisory locks are application-defined locks managed by PostgreSQL — for example to make sure only one worker runs a job. postgrelize uses transaction-level locks (`pg_advisory_xact_lock`), which are released automatically on commit or rollback, so a crashed worker cannot leave a lock behind.
 
-Keys are integers (64-bit, `number` or `bigint`) or strings; a string is hashed with PostgreSQL's `hashtextextended`.
+Keys are integers (64-bit, `number` or `bigint`) or strings; a string is hashed with PostgreSQL's `hashtextextended(key, 0)`. To share a lock with SQL that hashes its key with `hashtext`, pass `hashtext(text)` (see [Keys from `hashtext`](#keys-from-hashtext)).
 
 <<< @/examples/sessions.ts#advisory-locks{ts}
 
@@ -70,6 +70,12 @@ Keys are integers (64-bit, `number` or `bigint`) or strings; a string is hashed 
 <<< @/examples/sessions.ts#advisory-pair{ts}
 
 `{ session: true }` takes a session-level lock (`pg_advisory_lock`) on the transaction's connection. A savepoint rollback keeps it and `advisoryUnlock` releases it early (`{ shared: true }` for a shared hold). It never outlives the outermost transaction: postgrelize releases what is left before the connection returns to the pool.
+
+### Keys from `hashtext` <Ext />
+
+`hashtext(text)` and `hashtextextended(text, seed)` are accepted as keys wherever a key is: `advisoryLock`, `tryAdvisoryLock`, `advisoryUnlock` (with `shared` and `session`) and `withAdvisoryLock`. The lock is `pg_advisory_xact_lock(hashtext($1))` with the text bound, so it is the lock raw SQL takes with `hashtext('invoice:' || id)` when the texts are equal. `hashtext` may also be either key of the two-key form (`pg_advisory_xact_lock(hashtext($1), $2::int4)`); `hashtextextended` returns a `bigint` and is only a one-key key. The text must be a string; any other function or argument throws a `TypeError` before SQL is sent.
+
+<<< @/examples/sessions.ts#advisory-hashtext{ts}
 
 `sequelize.withAdvisoryLock(key, run, options?)` wraps the common case: it starts a transaction, takes the lock, runs the callback and commits. Concurrent callers with the same key run one after another:
 
