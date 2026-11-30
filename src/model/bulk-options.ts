@@ -116,6 +116,14 @@ export type UpdateOptions<T = Values> = QueryOptionsBase & {
    * @postgrelize
    */
   from?: JoinSources;
+  /**
+   * Alias of the updated table (`UPDATE "tasks" AS "t"`), so that subqueries in the values and in
+   * `where` can name the row being updated with `col('t.id')`. Columns of `where` and `RETURNING` are
+   * qualified with it; with `from` it replaces the default alias, the model name. Cannot be combined
+   * with `individualHooks`. PostgreSQL extension.
+   * @postgrelize
+   */
+  as?: string;
 } & BulkHookOptions;
 
 /**

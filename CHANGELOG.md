@@ -41,6 +41,7 @@ Entries link the pull request and, for roadmap work, the stage name and the ADR 
 ### Added
 
 - `Model.update` accepts a subquery from `Model.subquery()` / `sequelize.subquery()` as a value in its types (`SET "column" = (SELECT …)`); documented and tested. ADR-043.
+- `as` option of `Model.update` names the updated table, so `col('alias.attr')` correlates in values and `where`. PostgreSQL extension, ADR-043.
 - `jsonbObjectAgg` and `jsonObjectAgg` aggregates (`distinct`, `orderBy`). PostgreSQL extensions.
 
 ## [1.15.0] - 2026-11-28

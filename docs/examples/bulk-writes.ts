@@ -1,4 +1,14 @@
-import { DataTypes, Op, cast, col, fn, literal, type Sequelize } from 'postgrelize';
+import {
+  DataTypes,
+  Op,
+  cast,
+  col,
+  exists,
+  fn,
+  jsonbObjectAgg,
+  literal,
+  type Sequelize,
+} from 'postgrelize';
 
 export const run = async (sequelize: Sequelize): Promise<void> => {
   // #region models
@@ -35,6 +45,37 @@ export const run = async (sequelize: Sequelize): Promise<void> => {
   );
   // UPDATE "Stocks" AS "Stock" SET ... FROM "Deliveries" AS "d" WHERE "Stock"."sku" = "d"."sku"
   // #endregion update-from
+
+  // #region update-subquery
+  const Job = sequelize.define(
+    'Job',
+    { kind: DataTypes.TEXT, metadata: DataTypes.JSONB },
+    { timestamps: false },
+  );
+  await Job.sync();
+  await Job.create({ kind: 'import', metadata: { rows: 3, token: 'x' } });
+
+  const keptKeys = ['rows'];
+  // jsonb_each() of the row being updated, rebuilt from the kept keys
+  const kept = sequelize.subquery({
+    from: { e: { function: 'jsonb_each', args: [col('t.metadata')], columns: ['key', 'value'] } },
+    attributes: [fn('coalesce', jsonbObjectAgg(col('e.key'), col('e.value')), cast('{}', 'jsonb'))],
+    where: { '$e.key$': { [Op.in]: keptKeys } }, // a plain 'e.key' is read as a JSON path
+  });
+  const droppedKey = sequelize.subquery({
+    from: { k: { function: 'jsonb_object_keys', args: [col('t.metadata')], columns: ['k'] } },
+    attributes: [literal('1')],
+    where: { k: { [Op.notIn]: keptKeys } },
+  });
+  const [, cleaned] = await Job.update(
+    { metadata: kept },
+    { as: 't', where: { kind: 'import', [Op.and]: [exists(droppedKey)] }, returning: true },
+  );
+  // UPDATE "Jobs" AS "t" SET "metadata" = (SELECT ... jsonb_each("t"."metadata") ...) WHERE ...
+  // #endregion update-subquery
+  if (JSON.stringify(cleaned[0]?.get('metadata')) !== '{"rows":3}') {
+    throw new Error('update-subquery example: unexpected result');
+  }
 
   // #region unnest
   // One array parameter per column: no 65535-parameter cap on the batch size.

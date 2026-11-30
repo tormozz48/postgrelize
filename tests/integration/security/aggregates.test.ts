@@ -81,3 +81,18 @@ describe('payloads in aggregates and grouping', () => {
       }
     }));
 });
+
+describe('payloads in the alias of an update target', () => {
+  it('quotes `as` as an identifier', () =>
+    withCanary(async ({ sequelize }) => {
+      const Note = await defineNote(sequelize);
+      const check = async (as: string) => {
+        await settle(Note.update({ body: 'a' }, { as, where: { body: 'a' }, returning: true }));
+      };
+      for (const payload of PAYLOADS) {
+        await check(payload);
+      }
+      await fc.assert(fc.asyncProperty(identifier(), check), propertyParameters());
+      expect(await Note.count()).toBe(2);
+    }));
+});

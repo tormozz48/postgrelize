@@ -59,7 +59,7 @@ export class UpdateOperation extends ModelOperation<UpdateOperationServices> {
    * @param values - New attribute values.
    * @param options - Update options.
    * @returns `[affectedCount]`, or `[affectedCount, rows]` with `returning: true`.
-   * @throws Error for `individualHooks` with `from`, or `returningOld` without `returning`.
+   * @throws Error for `individualHooks` with `from` or `as`, or `returningOld` without `returning`.
    */
   async update<M extends AnyModel>(
     model: ModelStatic<M>,
@@ -251,8 +251,9 @@ export class UpdateOperation extends ModelOperation<UpdateOperationServices> {
   }
 
   static #check({ options, individual }: UpdateCall): void {
-    if (individual && options.from !== undefined) {
-      throw new Error('update: individualHooks cannot be combined with from');
+    if (individual && (options.from !== undefined || options.as !== undefined)) {
+      const option = options.from === undefined ? 'as' : 'from';
+      throw new Error(`update: individualHooks cannot be combined with ${option}`);
     }
     if (options.returningOld === true && options.returning !== true) {
       throw new Error('update: returningOld requires returning: true');
@@ -279,15 +280,15 @@ export class UpdateOperation extends ModelOperation<UpdateOperationServices> {
   #statement(call: UpdateCall) {
     const { definition, runtime } = call.state;
     const { columns, joins, updates } = this.services;
-    const from = joins.build(call.options.from);
-    const ctx = columns.whereCompiler(definition, from.length === 0 ? undefined : definition.name);
+    const target = { from: joins.build(call.options.from), as: call.options.as };
+    const ctx = columns.whereCompiler(definition, updates.alias(definition, target));
     const threshold = runtime.inAsAnyThreshold;
     return updates.build(
       definition,
       columns.setItems(definition, this.#changes(call), ctx),
       call.where,
       {
-        ...(from.length === 0 ? {} : { from }),
+        ...target,
         ...(call.options.returning === true || call.individual ? { returning: true } : {}),
         ...(threshold === undefined ? {} : { inAsAnyThreshold: threshold }),
       },

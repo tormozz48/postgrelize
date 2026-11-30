@@ -262,6 +262,7 @@ Everything lives in `.10x/`:
 | [040](.10x/adrs/040-case-helper-select-distinct.md)              | `caseWhen()` helper and `selectDistinct` option               | Accepted                                              |
 | [041](.10x/adrs/041-advisory-pair-locks-and-row-lock-targets.md) | Two-key and session advisory locks, `lock.of` aliases         | Accepted                                              |
 | [042](.10x/adrs/042-model-less-queries-and-joins.md)             | Model-less queries and `joins` over FROM sources              | Accepted                                              |
+| [043](.10x/adrs/043-update-target-alias-and-subquery-values.md)  | `as` of `Model.update`, subquery values in `update`           | Accepted                                              |
 
 ## Git, PRs and releases
 

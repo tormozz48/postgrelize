@@ -26,6 +26,16 @@ The `from` option of `Model.update` joins other relations, keyed by alias. Refer
 
 A `from` value can be a model, a subquery from `Model.subquery()`, or a table / CTE name as a string.
 
+## Subquery values and a named target <Ext /> {#update-subquery}
+
+A value of `Model.update` can be a subquery from `Model.subquery()` or `sequelize.subquery()`. It is written as `SET "column" = (SELECT …)`, its values are bound with the rest of the statement, and plain values and subqueries can be mixed.
+
+`as` names the updated table (`UPDATE "Jobs" AS "t"`), so that the subquery, `where` (also inside `exists()` / `notExists()`) and the new values can refer to the row being updated with `col('t.attr')`. Without `as` the table has an alias only when `from` is used (the model name). `as` cannot be combined with `individualHooks`.
+
+<<< @/examples/bulk-writes.ts#update-subquery{ts}
+
+PostgreSQL checks the shape of the subquery: more than one column or more than one row rejects the statement with a `DatabaseError`, and no row stores `NULL` (hence the `coalesce`). A subquery of the same model is aliased with the model name, so give the target a different alias.
+
 ## `DELETE ... USING` <Ext />
 
 `Model.destroy` takes `using` with the same shape:

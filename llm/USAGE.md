@@ -291,7 +291,7 @@ const [changed, updated = []] = await User.update(
 - `returning: true` on `update` / `destroy` returns instances. `returningOld: true` adds `instance.oldValues` (PostgreSQL 18+ only).
 - v6 `bulkCreate` options `updateOnDuplicate` with `conflictAttributes`, and `ignoreDuplicates`, still work.
 
-More: `Model.update(values, { where, from: { d: Delivery } })` (UPDATE ... FROM), `Model.destroy({ where, using })`, `Model.insertFrom(subquery, { columns })`, `Model.merge({ source, on, whenMatched, whenNotMatched, whenNotMatchedBySource, returning })` (MERGE, PostgreSQL 17+ for `returning`):
+More: `Model.update(values, { where, from: { d: Delivery } })` (UPDATE ... FROM), `Model.update({ col: subquery }, { as: 't', where })` (a value can be a one-column, one-row `Model.subquery` / `sequelize.subquery`; `as` names the target so `col('t.attr')` correlates in values and `where`, also inside `exists()`; not with `individualHooks`), `Model.destroy({ where, using })`, `Model.insertFrom(subquery, { columns })`, `Model.merge({ source, on, whenMatched, whenNotMatched, whenNotMatchedBySource, returning })` (MERGE, PostgreSQL 17+ for `returning`):
 
 Example: `docs/examples/merge-returning.ts` in the repository (`Stock.merge({ source: [{ sku: 'a', qty: 3 }], on: { sku: col('source.sku') }, whenMatched: { update: { qty: col('source.qty') } }, whenNotMatched: { insert: true }, returning: true })` resolves to `{ rows: [{ action, instance }] }`).
 

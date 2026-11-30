@@ -12,6 +12,8 @@ export type UpdateBuildOptions = Readonly<{
   inAsAnyThreshold?: number;
   /** Extra relations (`UPDATE ... FROM`); the table is then aliased with the model name. */
   from?: readonly FromItem[];
+  /** Alias of the updated table, instead of the default. */
+  as?: string | undefined;
 }>;
 
 /** Builds UPDATE statements and the SET items of `increment` / `decrement`. */
@@ -40,18 +42,31 @@ export class UpdateQueryBuilder {
     where: unknown,
     options: UpdateBuildOptions = {},
   ): UpdateNode {
-    const alias =
-      options.from === undefined || options.from.length === 0 ? undefined : definition.name;
+    const alias = this.alias(definition, options);
     const ctx = this.#columns.whereCompiler(definition, alias, options.inAsAnyThreshold);
     const condition = this.#columns.where(where, ctx);
     return {
       kind: 'update',
       table: this.#columns.table(definition, alias),
       set,
-      ...(alias === undefined ? {} : { from: options.from }),
+      ...(options.from === undefined || options.from.length === 0 ? {} : { from: options.from }),
       ...(condition === undefined ? {} : { where: condition }),
       ...this.#returning(definition, alias, options.returning),
     };
+  }
+
+  /**
+   * Alias of the updated table: `as`, else the model name when there are FROM relations.
+   *
+   * @param definition - Model definition.
+   * @param options - `as` and FROM relations.
+   * @returns Alias, or `undefined` for an unaliased table.
+   */
+  alias(
+    definition: ModelDefinition,
+    { as, from }: Pick<UpdateBuildOptions, 'as' | 'from'>,
+  ): string | undefined {
+    return as ?? (from === undefined || from.length === 0 ? undefined : definition.name);
   }
 
   /**
