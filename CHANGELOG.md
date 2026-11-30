@@ -38,6 +38,8 @@ Entries link the pull request and, for roadmap work, the stage name and the ADR 
 
 ## [Unreleased]
 
+## [1.16.0] - 2026-11-30
+
 ### Added
 
 - `Model.update` accepts a subquery from `Model.subquery()` / `sequelize.subquery()` as a value in its types (`SET "column" = (SELECT …)`); documented and tested. ADR-043. ([#384](https://github.com/tormozz48/postgrelize/pull/384))
@@ -773,7 +775,8 @@ First release: a PostgreSQL-only, Sequelize v6 drop-in ORM written in TypeScript
 - Associations and eager loading with `include` (M4, ADR-009). [#5](https://github.com/tormozz48/postgrelize/pull/5)
 - `QueryInterface`, `sync` / `drop` and constraints (M5, ADR-010). [#6](https://github.com/tormozz48/postgrelize/pull/6)
 
-[Unreleased]: https://github.com/tormozz48/postgrelize/compare/v1.15.0...HEAD
+[Unreleased]: https://github.com/tormozz48/postgrelize/compare/v1.16.0...HEAD
+[1.16.0]: https://github.com/tormozz48/postgrelize/compare/v1.15.0...v1.16.0
 [1.15.0]: https://github.com/tormozz48/postgrelize/compare/v1.14.0...v1.15.0
 [1.14.0]: https://github.com/tormozz48/postgrelize/compare/v1.13.0...v1.14.0
 [1.13.0]: https://github.com/tormozz48/postgrelize/compare/v1.12.0...v1.13.0
