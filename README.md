@@ -14,7 +14,7 @@
   <a href="https://www.npmjs.com/package/postgrelize"><img alt="npm downloads" src="https://img.shields.io/npm/dw/postgrelize?label=downloads"></a>
   <a href="https://github.com/tormozz48/postgrelize/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/tormozz48/postgrelize/actions/workflows/ci.yml/badge.svg?branch=main"></a>
   <a href="https://tormozz48.github.io/postgrelize/coverage/"><img alt="coverage" src="https://img.shields.io/endpoint?url=https%3A%2F%2Ftormozz48.github.io%2Fpostgrelize%2Fcoverage%2Fbadge.json"></a>
-  <img alt="PostgreSQL 16–18" src="https://img.shields.io/badge/PostgreSQL-16%20%7C%2017%20%7C%2018-336791?logo=postgresql&logoColor=white">
+  <img alt="PostgreSQL 16–19" src="https://img.shields.io/badge/PostgreSQL-16%20%7C%2017%20%7C%2018%20%7C%2019-336791?logo=postgresql&logoColor=white">
   <img alt="Node.js 20+" src="https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white">
   <a href="https://tormozz48.github.io/postgrelize/"><img alt="docs" src="https://img.shields.io/badge/docs-API%20reference-blue"></a>
@@ -88,8 +88,8 @@ The package ships `llm/USAGE.md` (a compact, tested usage guide) and an Agent Sk
 
 ## Compatibility
 
-- PostgreSQL 16, 17 and 18 (tested in CI); some features need newer servers: `MERGE ... RETURNING` 17+, `returningOld` 18+.
-- Node.js 20+ (tested on 20, 22 and 24), `pg` driver.
+- PostgreSQL 16, 17, 18 and 19 (tested in CI); some features need newer servers: `MERGE ... RETURNING` 17+, `returningOld` 18+.
+- Node.js 20+ (tested on 20, 22, 24 and 26), `pg` driver.
 - A few behaviours intentionally differ from Sequelize v6 where v6 is wrong for PostgreSQL (e.g. `describeTable` defaults to `current_schema()` instead of `public`); see [Sequelize issues fixed in postgrelize](docs/sequelize-issues.md) for the full list.
 - The package is published on npmjs.com as `postgrelize`. The former GitHub Packages name `@tormozz48/postgrelize` is deprecated: switch the dependency and your imports to `postgrelize`.
 
@@ -100,7 +100,7 @@ Young project (first release November 2026), built with AI coding agents under t
 ## Links
 
 - [API reference](https://tormozz48.github.io/postgrelize/)
-- [PostgreSQL coverage](https://tormozz48.github.io/postgrelize/postgresql-coverage) — which PostgreSQL 16–18 features are supported, test-backed, planned or out of scope
+- [PostgreSQL coverage](https://tormozz48.github.io/postgrelize/postgresql-coverage) — which PostgreSQL 16–19 features are supported, test-backed, planned or out of scope
 - [Coverage report](https://tormozz48.github.io/postgrelize/coverage/)
 - [Changelog](CHANGELOG.md) — every release and roadmap stage, linked to tags
 - [Package versions](https://www.npmjs.com/package/postgrelize) · [Tags](https://github.com/tormozz48/postgrelize/tags)
@@ -109,7 +109,7 @@ Young project (first release November 2026), built with AI coding agents under t
 
 ```bash
 npm ci
-npm run db:up        # PostgreSQL 16 in Docker on port 54329 (native architecture, data in tmpfs)
+npm run db:up        # PostgreSQL 16 in Docker on port 54329 (PGZ_PG_VERSION=19 for another major; data in tmpfs)
 npm run db:clean     # list databases left by killed test runs (`-- --drop` drops them)
 npm run lint && npm run format:check && npm run typecheck
 npm test             # unit + integration + differential (vs sequelize@6) + type parity, on half the cores locally

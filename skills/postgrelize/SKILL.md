@@ -7,7 +7,7 @@ description: Use when writing, reviewing or migrating TypeScript/JavaScript code
 
 PostgreSQL-only ORM with the **Sequelize v6 public API** (drop-in) plus PostgreSQL features (`onConflict`, `Model.insert`, `merge`, CTEs, `copyFrom`/`copyTo`, `listen`/`notify`, advisory locks, `returningOld`). Sequelize v6 knowledge applies; PostgreSQL extras are additive options and methods.
 
-Install: `npm install postgrelize pg`; import path `from 'postgrelize'` (`@tormozz48/postgrelize` is the deprecated former name). Node 20+, PostgreSQL 16–18, `pg` peer dependency.
+Install: `npm install postgrelize pg`; import path `from 'postgrelize'` (`@tormozz48/postgrelize` is the deprecated former name). Node 20+, PostgreSQL 16–19, `pg` peer dependency.
 
 ## How to use this skill
 

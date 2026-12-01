@@ -46,7 +46,7 @@ const groups = computed(() => {
 
 # PostgreSQL coverage
 
-What postgrelize does with PostgreSQL 16–18 features, row by row. The list is checked against the repository: every **Supported** row names a test that exercises it, and every feature that Sequelize v6 lacks also links a guide section and a runnable example. CI fails when a test, an example or a guide section goes missing.
+What postgrelize does with PostgreSQL 16–19 features, row by row. The list is checked against the repository: every **Supported** row names a test that exercises it, and every feature that Sequelize v6 lacks also links a guide section and a runnable example. CI fails when a test, an example or a guide section goes missing.
 
 | Status            | Meaning                                                                                     |
 | ----------------- | ------------------------------------------------------------------------------------------- |

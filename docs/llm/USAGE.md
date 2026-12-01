@@ -4,7 +4,7 @@
 
 This file is generated from code that is type-checked and run in CI (`docs/examples/llm-usage.ts` and the other `docs/examples/*.ts`), so every snippet compiles and works against the current version. Types are in the package's `.d.ts` files (`node_modules/postgrelize/dist/index.d.ts`); every public item there has TSDoc.
 
-Requirements: Node.js 20+, PostgreSQL 16/17/18, the `pg` package (peer dependency).
+Requirements: Node.js 20+, PostgreSQL 16/17/18/19, the `pg` package (peer dependency).
 
 ## Install
 

@@ -38,6 +38,10 @@ Entries link the pull request and, for roadmap work, the stage name and the ADR 
 
 ## [Unreleased]
 
+### Changed
+
+- CI tests Node.js 26 and PostgreSQL 19: Node 26 in the lint/unit/build matrix, PostgreSQL 19 in the database matrix (Node 22, plus Node 26), the docs and coverage build on PostgreSQL 19. Supported versions are now Node 20–26 and PostgreSQL 16–19.
+
 ## [1.16.0] - 2026-11-30
 
 ### Added
