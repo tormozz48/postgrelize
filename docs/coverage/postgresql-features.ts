@@ -6,7 +6,7 @@
 /** How a feature is available. */
 export type FeatureStatus = 'supported' | 'literal' | 'planned' | 'out-of-scope';
 
-/** Oldest PostgreSQL major version that has the feature (the package supports 16–18). */
+/** Oldest PostgreSQL major version that has the feature (the package supports 16–19). */
 export type MinPg = '16' | '17' | '18';
 
 /** Test that exercises a feature: a file path from the repository root and a name found in it. */

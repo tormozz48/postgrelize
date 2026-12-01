@@ -4,8 +4,8 @@ postgrelize is an ORM for Node.js that implements the [Sequelize v6](https://seq
 
 ## Requirements
 
-- Node.js 20 or newer (CI tests Node 20, 22 and 24)
-- PostgreSQL 16, 17 or 18 (some features need a newer server; each page says so)
+- Node.js 20 or newer (CI tests Node 20, 22, 24 and 26)
+- PostgreSQL 16, 17, 18 or 19 (some features need a newer server; each page says so)
 - the [`pg`](https://node-postgres.com/) driver
 
 ## Install
