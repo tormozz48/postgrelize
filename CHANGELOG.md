@@ -38,6 +38,20 @@ Entries link the pull request and, for roadmap work, the stage name and the ADR 
 
 ## [Unreleased]
 
+### Added
+
+- `operation()` takes `*` and `/`, and `-` with one operand is the unary minus (`ORDER BY -"amount"`, `ABS(x) - LEAST(t, ABS(x) * r)`). ddt round 2, ADR-045.
+- `arrayElement(array, n)` is `(expr)[n]`, also over an ordered `arrayAgg`. PostgreSQL extension, ADR-045.
+- `arrayOf(...items)` is `ARRAY[a, b, ...]` (columns, `fn()` calls, constants; an argument of `fn()` and of `unnest` sources) and `arrayOfQuery(subquery)` is `ARRAY(SELECT ...)`. PostgreSQL extensions, ADR-045.
+- `Model.update` values are typed as any expression, so `caseWhen()` and `operation()` work without `literal()`. ADR-045.
+- `fn()` accepts double-quoted function names (`'"checkChannelOfDescription"'`, `'app."Name"'`; letters, digits and underscores inside the quotes). ADR-045.
+- `from` of `sequelize.select()` / `subquery()` is optional: a SELECT without FROM (`SELECT 1`). ADR-045.
+- `group: [{ position: n }]` renders `GROUP BY n`, for a select-list item that holds bound parameters. PostgreSQL extension, ADR-045.
+
+### Fixed
+
+- A `vectorDistance()` or `where(a, '<->', b)` used as an operand of `operation()` or of another `where()` is parenthesized: `operation('+', vectorDistance(...), 0)` no longer binds the `+ 0` to the vector side. ADR-045.
+
 ### Changed
 
 - CI tests Node.js 26 and PostgreSQL 19: Node 26 in the lint/unit/build matrix, PostgreSQL 19 in the database matrix (Node 22, plus Node 26), the docs and coverage build on PostgreSQL 19. Supported versions are now Node 20–26 and PostgreSQL 16–19. ([#387](https://github.com/tormozz48/postgrelize/pull/387))

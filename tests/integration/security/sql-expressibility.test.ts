@@ -2,7 +2,10 @@ import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
   DataTypes,
+  arrayElement,
+  arrayOf,
   col,
+  fn,
   hashtext,
   hashtextextended,
   mode,
@@ -137,4 +140,94 @@ describe('vectorDistance() binds the vector and allowlists the metric', () => {
         expect(codeOf(outcome)).not.toBe('42601');
       }
     }));
+});
+
+describe('arrayOf() writes constants as escaped literals', () => {
+  it('keeps every payload constant a plain string element', () =>
+    withCanary(async ({ sequelize }) => {
+      const Item = await defineItem(sequelize);
+      for (const payload of PAYLOADS) {
+        const rows = await Item.findAll({
+          attributes: [[arrayOf(payload, col('code')), 'items']],
+          raw: true,
+        });
+        expect(rows).toEqual([{ items: [payload, 'a'] }]);
+      }
+    }));
+
+  it('round-trips arbitrary strings', () =>
+    withCanary(async ({ sequelize }) => {
+      const Item = await defineItem(sequelize);
+      await fc.assert(
+        fc.asyncProperty(textValue(), async (value) => {
+          const rows = await Item.findAll({
+            attributes: [[arrayElement(arrayOf(value), 1), 'first']],
+            raw: true,
+          });
+          expect(rows).toEqual([{ first: value }]);
+        }),
+        propertyParameters(),
+      );
+    }));
+});
+
+describe('arrayElement() subscripts with a validated integer and resolves its array', () => {
+  it('rejects every payload as an index and keeps a payload array an identifier', () =>
+    withCanary(async ({ sequelize }) => {
+      const Item = await defineItem(sequelize);
+      for (const payload of PAYLOADS) {
+        expect(() => arrayElement('code', payload as never)).toThrow('Invalid array subscript');
+        const outcome = await settle(
+          Item.findAll({ attributes: [[arrayElement(payload, 1), 'x']], raw: true }),
+        );
+        expect(codeOf(outcome)).not.toBe('42601');
+      }
+    }));
+});
+
+describe('quoted function names stay inside their quotes', () => {
+  it('rejects every payload, quoted or not, before running SQL', () => {
+    for (const payload of PAYLOADS.filter((item) => !/^\w+$/.test(item))) {
+      expect(() => fn(payload)).toThrow('Invalid function name');
+      expect(() => fn(`"${payload}"`)).toThrow('Invalid function name');
+    }
+  });
+
+  it('accepts only identifier characters inside the quotes', () => {
+    fc.assert(
+      fc.property(textValue(), (value) => {
+        const name = `"${value}"`;
+        const valid = /^"[A-Za-z_][A-Za-z0-9_]*"$/.test(name);
+        const built = (): string => {
+          try {
+            return fn(name).fn;
+          } catch {
+            return 'rejected';
+          }
+        };
+        expect(built()).toBe(valid ? name : 'rejected');
+      }),
+      propertyParameters(),
+    );
+  });
+});
+
+describe('group by position takes a validated integer', () => {
+  it('rejects every payload as a position before running SQL', () =>
+    withCanary(async ({ sequelize }) => {
+      const Item = await defineItem(sequelize);
+      for (const payload of PAYLOADS) {
+        await expect(
+          Item.findAll({ attributes: ['code'], group: [{ position: payload as never }] }),
+        ).rejects.toThrow('Invalid group item');
+      }
+    }));
+});
+
+describe('the new operators accept no free-form text', () => {
+  it('rejects every payload as an operator, unary form included', () => {
+    for (const payload of PAYLOADS) {
+      expect(() => operation(payload as never, col('code'))).toThrow('Invalid operator');
+    }
+  });
 });

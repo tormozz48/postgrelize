@@ -1,5 +1,6 @@
 import type { Aggregate, ArraySlice, GroupingClause } from './aggregate-expressions.ts';
 import type { Cast, Col, Filter, Fn } from './call-expressions.ts';
+import type { ArrayConstructor, ArrayElement } from './array-expressions.ts';
 import type { Case } from './case-expression.ts';
 import type { Excluded, Json, Where } from './condition-expressions.ts';
 import type { Literal } from './methods.ts';
@@ -47,6 +48,10 @@ export interface SqlExpressionVisitor<R> {
   visitGroupingClause(expression: GroupingClause): R;
   /** Visits a {@link Operation}. */
   visitOperation(expression: Operation): R;
+  /** Visits a {@link ArrayElement}. */
+  visitArrayElement(expression: ArrayElement): R;
+  /** Visits a {@link ArrayConstructor}. */
+  visitArrayConstructor(expression: ArrayConstructor): R;
 }
 
 // Shared through the global symbol registry so that expressions built by another copy of the

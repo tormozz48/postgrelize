@@ -2,10 +2,9 @@ import type {
   BetweenNode,
   BinaryNode,
   CaseNode,
-  ExprNode,
   FilterNode,
+  ExprNode,
   FnNode,
-  GroupingNode,
   LogicalNode,
   OrderNode,
   OverNode,
@@ -17,7 +16,7 @@ import { ChunkBuilder, type Chunks } from './sql-chunks.ts';
 /** Compiles SELECT statements nested in expressions (subqueries). */
 export type SubqueryCompiler = Readonly<{ query(node: QueryNode): Chunks }>;
 
-// Dispatch is split in three switches to keep each short; the last one has the `never` check.
+// Dispatch is split in four switches to keep each short; the last one has the `never` check.
 type CompoundNode = Exclude<
   ExprNode,
   Readonly<{ kind: 'param' | 'raw' | 'ident' | 'binary' | 'and' | 'or' | 'list' }>
@@ -25,6 +24,10 @@ type CompoundNode = Exclude<
 type StructuralNode = Exclude<
   CompoundNode,
   Readonly<{ kind: 'star' | 'fn' | 'cast' | 'prefix' | 'postfix' | 'between' | 'case' }>
+>;
+type ClauseNode = Exclude<
+  StructuralNode,
+  Readonly<{ kind: 'excluded' | 'subquery' | 'alias' | 'values' }>
 >;
 
 /** Compiles expression nodes, ORDER BY items and WHERE clauses into chunks. */
@@ -151,34 +154,34 @@ export class ExpressionCompiler extends ChunkBuilder {
         return this.wrap(this.#queries.query(node.query));
       case 'alias':
         return [...this.expression(node.expr), ` AS ${this.quote(node.alias)}`];
-      case 'over':
-      case 'filter':
-      case 'slice':
-      case 'grouping':
-        return this.#aggregateClause(node);
       case 'values':
         return ['VALUES ', ...this.rows(node.rows)];
       default:
-        return this.unexpected(node);
+        return this.#clause(node);
     }
   }
 
-  #aggregateClause(node: OverNode | FilterNode | SliceNode | GroupingNode): Chunks {
+  #clause(node: ClauseNode): Chunks {
     switch (node.kind) {
       case 'over':
         return this.#over(node);
       case 'slice':
         return this.#slice(node);
+      case 'subscript':
+        return [...this.wrap(this.expression(node.expr)), `[${node.index}]`];
+      case 'array':
+        return ['ARRAY[', ...this.exprList(node.items), ']'];
       case 'grouping':
         return [`${node.type} (`, ...this.exprList(node.items), ')'];
+      case 'filter':
+        return this.#filter(node);
       default:
-        return [
-          ...this.expression(node.expr),
-          ' FILTER (WHERE ',
-          ...this.expression(node.where),
-          ')',
-        ];
+        return this.unexpected(node);
     }
+  }
+
+  #filter(node: FilterNode): Chunks {
+    return [...this.expression(node.expr), ' FILTER (WHERE ', ...this.expression(node.where), ')'];
   }
 
   #binary(node: BinaryNode): Chunks {

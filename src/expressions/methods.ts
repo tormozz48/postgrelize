@@ -53,12 +53,15 @@ export const literal = (val: string): Literal => new Literal(val);
  * Creates an SQL function call. String arguments are written into the SQL as escaped literals, like
  * v6 (`COUNT('*')`, `concat_ws(' ', ...)`); other values are bound as parameters; expressions are rendered as is.
  *
- * @param name - Function name, e.g. `'lower'`.
+ * @param name - Function name, e.g. `'lower'`. A plain or schema-qualified identifier; a part may be
+ *   double-quoted to keep its case: `'"checkChannel"'`, `'app."checkChannel"'`.
  * @param args - Function arguments.
  * @returns Function call expression.
+ * @throws Error for a name that is not such an identifier.
  * @example
  * ```ts
  * await User.findAll({ where: where(fn('lower', col('email')), 'a@b.c') });
+ * await User.findAll({ where: where(fn('"checkChannel"', col('id')), true) });
  * ```
  */
 export const fn = (name: string, ...args: readonly unknown[]): Fn => new Fn(name, args, true);

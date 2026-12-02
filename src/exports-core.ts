@@ -119,6 +119,12 @@ export type {
 export { mode, percentileCont, percentileDisc } from './expressions/ordered-set-helpers.ts';
 export type { OrderedSetOptions } from './expressions/ordered-set-helpers.ts';
 export { hashtext, hashtextextended } from './expressions/hash-helpers.ts';
+export { arrayElement, arrayOf, arrayOfQuery } from './expressions/array-expressions.ts';
+export type {
+  ArrayConstant,
+  ArrayConstructor,
+  ArrayElement,
+} from './expressions/array-expressions.ts';
 export { operation } from './expressions/operation-expression.ts';
 export type {
   Operation,

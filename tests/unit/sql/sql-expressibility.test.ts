@@ -121,7 +121,7 @@ describe('operation()', () => {
   });
 
   it('accepts only allowlisted operators and constant operands', () => {
-    expect(() => operation('*' as never, col('a'), 1)).toThrow('Invalid operator: *');
+    expect(() => operation('%' as never, col('a'), 1)).toThrow('Invalid operator: %');
     expect(() => operation('||; DROP' as never, col('a'), 1)).toThrow('Invalid operator');
     expect(() => operation('||', col('a'))).toThrow('needs at least two operands');
     expect(() => operation('||', col('a'), null as never)).toThrow('Invalid operand: null');
