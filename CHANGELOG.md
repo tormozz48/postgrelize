@@ -38,6 +38,8 @@ Entries link the pull request and, for roadmap work, the stage name and the ADR 
 
 ## [Unreleased]
 
+## [1.17.0] - 2026-12-02
+
 ### Added
 
 - `operation()` takes `*` and `/`, and `-` with one operand is the unary minus (`ORDER BY -"amount"`, `ABS(x) - LEAST(t, ABS(x) * r)`). ddt round 2, ADR-045. ([#388](https://github.com/tormozz48/postgrelize/pull/388))
@@ -793,7 +795,8 @@ First release: a PostgreSQL-only, Sequelize v6 drop-in ORM written in TypeScript
 - Associations and eager loading with `include` (M4, ADR-009). [#5](https://github.com/tormozz48/postgrelize/pull/5)
 - `QueryInterface`, `sync` / `drop` and constraints (M5, ADR-010). [#6](https://github.com/tormozz48/postgrelize/pull/6)
 
-[Unreleased]: https://github.com/tormozz48/postgrelize/compare/v1.16.0...HEAD
+[Unreleased]: https://github.com/tormozz48/postgrelize/compare/v1.17.0...HEAD
+[1.17.0]: https://github.com/tormozz48/postgrelize/compare/v1.16.0...v1.17.0
 [1.16.0]: https://github.com/tormozz48/postgrelize/compare/v1.15.0...v1.16.0
 [1.15.0]: https://github.com/tormozz48/postgrelize/compare/v1.14.0...v1.15.0
 [1.14.0]: https://github.com/tormozz48/postgrelize/compare/v1.13.0...v1.14.0
