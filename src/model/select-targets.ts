@@ -3,6 +3,7 @@ import { SqlExpression } from '../expressions/methods.ts';
 import { SqlAst, type ExprNode, type OrderNode } from '../sql/ast.ts';
 import { OrderDirection } from '../sql/order.ts';
 import type { WhereCompiler } from '../where/where.ts';
+import { groupPosition } from '../where/where-support.ts';
 import type { AttributeColumns } from './attribute-columns.ts';
 import type { ModelDefinition } from './model-definition.ts';
 import type { AttributeSpec, FindAttributeOptions, Order, OrderItem } from './select-options.ts';
@@ -142,8 +143,9 @@ export class SelectTargets {
    * @param definition - Model definition.
    * @param alias - Table alias.
    * @param ctx - Where compiler of the model.
-   * @param items - Attribute names or expressions.
+   * @param items - Attribute names, expressions or `{ position }` items.
    * @returns Expressions.
+   * @throws Error for an invalid `{ position }`.
    */
   list(
     definition: ModelDefinition,
@@ -153,9 +155,11 @@ export class SelectTargets {
   ): readonly ExprNode[] {
     return items === undefined
       ? []
-      : (Array.isArray(items) ? items : [items]).map((item: unknown) =>
-          // like v6, an item given as `['column', ...]` groups by its first element
-          this.target(definition, alias, ctx, Array.isArray(item) ? item[0] : item),
+      : (Array.isArray(items) ? items : [items]).map(
+          (item: unknown) =>
+            // like v6, an item given as `['column', ...]` groups by its first element
+            groupPosition(item) ??
+            this.target(definition, alias, ctx, Array.isArray(item) ? item[0] : item),
         );
   }
 

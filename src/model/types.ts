@@ -1,5 +1,4 @@
-import type { Col, Fn } from '../expressions/call-expressions.ts';
-import type { Literal, SqlExpression, Subquery } from '../expressions/methods.ts';
+import type { SqlExpression } from '../expressions/methods.ts';
 
 export type {
   AnyAll,
@@ -16,12 +15,13 @@ export type {
 // Indexed through an object so a union of attribute interfaces is not distributed (as v6 does through `M['_attributes']`):
 // the keys are the shared ones and a value is the union of the member values.
 type UpdateShape<H extends { readonly values: unknown }> = {
-  [K in keyof H['values']]?: H['values'][K] | Fn | Col | Literal | Subquery;
+  [K in keyof H['values']]?: H['values'][K] | SqlExpression;
 };
 
 /**
- * New attribute values of an `update`: each attribute takes its own type, a `fn` / `col` / `literal`
- * expression or a subquery returning one column and at most one row (PostgreSQL rejects others).
+ * New attribute values of an `update`: each attribute takes its own type or an expression (`fn`,
+ * `col`, `literal`, `caseWhen`, `operation`, `cast`, ...); a subquery must return one column and at
+ * most one row (PostgreSQL rejects others).
  */
 export type UpdateValues<A> = UpdateShape<{ readonly values: A }>;
 

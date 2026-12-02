@@ -14,7 +14,7 @@ import {
   type SqlExpressionVisitor,
   type Subquery,
   type Tuple,
-  type Where,
+  Where,
 } from '../expressions/methods.ts';
 import type {
   Aggregate,
@@ -22,6 +22,7 @@ import type {
   GroupingClause,
 } from '../expressions/aggregate-expressions.ts';
 import { Op } from '../expressions/op.ts';
+import type { ArrayConstructor, ArrayElement } from '../expressions/array-expressions.ts';
 import type { Operation } from '../expressions/operation-expression.ts';
 import { AggregateCompiler } from './aggregate-compiler.ts';
 import { CaseCompiler } from './case-compiler.ts';
@@ -187,13 +188,24 @@ export class WhereCompiler implements SqlExpressionVisitor<ExprNode> {
 
   /** @internal */
   visitWhere(value: Where): ExprNode {
-    const left: Operand = { node: this.toExpr(value.attribute) };
+    const left: Operand = {
+      node:
+        value.attribute instanceof SqlExpression
+          ? this.#operand(value.attribute)
+          : this.toExpr(value.attribute),
+    };
     if (typeof value.comparator === 'symbol') {
       return conditions.operator(this, value.comparator, left, value.logic);
     }
     return value.comparator === '='
       ? conditions.condition(this, left, value.logic)
-      : ast.binary(validComparator(value.comparator), left.node, this.toExpr(value.logic));
+      : ast.binary(
+          validComparator(value.comparator),
+          left.node,
+          value.logic instanceof SqlExpression
+            ? this.#operand(value.logic)
+            : this.toExpr(value.logic),
+        );
   }
 
   /** @internal */
@@ -248,13 +260,35 @@ export class WhereCompiler implements SqlExpressionVisitor<ExprNode> {
   /** @internal */
   visitOperation(value: Operation): ExprNode {
     const items = value.operands.map((operand) =>
-      operand instanceof SqlExpression ? operand.accept(this) : inlineLiteral(operand),
+      operand instanceof SqlExpression ? this.#operand(operand) : inlineLiteral(operand),
     );
+    const [first, ...rest] = items;
     // parenthesized, so that the operator never binds to a neighbour of another precedence
     return {
       kind: 'list',
-      items: [items.reduce((left, right) => ast.binary(value.operator, left, right))],
+      items: [
+        first !== undefined && rest.length === 0
+          ? { kind: 'prefix', op: value.operator, expr: first }
+          : items.reduce((left, right) => ast.binary(value.operator, left, right)),
+      ],
     };
+  }
+
+  /** @internal */
+  visitArrayElement(value: ArrayElement): ExprNode {
+    return aggregates.element(this, value);
+  }
+
+  /** @internal */
+  visitArrayConstructor(value: ArrayConstructor): ExprNode {
+    return value.query === undefined
+      ? {
+          kind: 'array',
+          items: value.items.map((item) =>
+            item instanceof SqlExpression ? this.#operand(item) : inlineLiteral(item),
+          ),
+        }
+      : { kind: 'prefix', op: 'ARRAY', expr: value.query.accept(this) };
   }
 
   /** @internal */
@@ -263,6 +297,12 @@ export class WhereCompiler implements SqlExpressionVisitor<ExprNode> {
       throw new Error('excluded() can only be used inside onConflict');
     }
     return { kind: 'excluded', column: this.context.resolve(value.column)?.field ?? value.column };
+  }
+
+  // an operator-rendering expression keeps its own precedence next to another operator
+  #operand(value: SqlExpression): ExprNode {
+    const node = value.accept(this);
+    return value instanceof Where ? { kind: 'list', items: [node] } : node;
   }
 
   #topLevelOperator(op: symbol, value: unknown): ExprNode {

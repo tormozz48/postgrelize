@@ -34,6 +34,12 @@ A value of `Model.update` can be a subquery from `Model.subquery()` or `sequeliz
 
 <<< @/examples/bulk-writes.ts#update-subquery{ts}
 
+### `CASE` and other expressions as values <Ext /> {#update-expressions}
+
+A value of `Model.update` may be any expression: `caseWhen()`, `operation()`, `cast()`, `fn()`, `col()` or a subquery; the types accept them.
+
+<<< @/examples/arrays-arithmetic.ts#update-case{ts}
+
 PostgreSQL checks the shape of the subquery: more than one column or more than one row rejects the statement with a `DatabaseError`, and no row stores `NULL` (hence the `coalesce`). A subquery of the same model is aliased with the model name, so give the target a different alias.
 
 ## `DELETE ... USING` <Ext />

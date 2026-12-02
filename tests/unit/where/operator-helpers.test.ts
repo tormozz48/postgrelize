@@ -123,7 +123,7 @@ describe('operator helpers: expressions', () => {
       'word_similarity($1, "n") > $2',
     );
     expect(sql(where(trigramDistance(col('n'), 'bob'), '<', 0.5))).toEqual({
-      text: '"n" <-> $1 < $2',
+      text: '("n" <-> $1) < $2',
       values: ['bob', 0.5],
     });
   });

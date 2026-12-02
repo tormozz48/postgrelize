@@ -3,7 +3,9 @@ import type { Aggregate } from './aggregate-expressions.ts';
 import { SqlExpression, type SqlExpressionVisitor } from './expression.ts';
 import type { Literal } from './methods.ts';
 
-const FUNCTION_NAME = /^[A-Za-z_][\w$]*(?:\.[A-Za-z_][\w$]*)?$/;
+// A quoted part keeps its case; it holds no quote, so the quoting cannot be left.
+const NAME_PART = String.raw`(?:[A-Za-z_][\w$]*|"[A-Za-z_][A-Za-z0-9_]*")`;
+const FUNCTION_NAME = new RegExp(`^${NAME_PART}(?:\\.${NAME_PART})?$`);
 
 const TYPE_NAME = /^[A-Za-z_][\w ]*(?:\(\s*\d+\s*(?:,\s*\d+\s*)?\))?(?:\[\])*$/;
 
@@ -24,7 +26,8 @@ export class Fn extends SqlExpression {
   readonly inlineStrings: boolean;
 
   /**
-   * @param fn - Function name; must be a plain or schema-qualified identifier.
+   * @param fn - Function name; must be a plain or schema-qualified identifier, each part optionally
+   *   double-quoted (`"checkChannel"`).
    * @param args - Arguments.
    * @param inlineStrings - Internal: render string arguments inline.
    */
@@ -37,7 +40,7 @@ export class Fn extends SqlExpression {
   }
 
   /**
-   * Checks that a function name is a plain or schema-qualified identifier.
+   * Checks that a function name is a plain or schema-qualified identifier, parts optionally quoted.
    *
    * @internal
    */

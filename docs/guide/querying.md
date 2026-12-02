@@ -57,9 +57,21 @@ PostgreSQL operators that Sequelize v6 leaves to `literal()` have first-class `O
 
 ### Operator expressions <Ext />
 
-`operation(operator, ...operands)` applies `||` (text, array, `tsvector` and `tsquery` concatenation), `+` or `-` left to right and wraps the result in parentheses: `operation('||', a, ' ', b)` is `(a || ' ' || b)`. Operands are expressions (`col()`, `fn()`, subqueries, aggregates, another `operation()`) or constants. String and number constants are written into the SQL as escaped literals, never as `$n` and never as attribute names, so the expression stays equal to the one of an expression index (`to_tsvector('english', …)`, `gin_trgm_ops`) and PostgreSQL can use the index; redundant parentheses do not prevent the match. Use it in `attributes`, `where(...)`, `order`, inside `fn()` and `caseWhen`, and as a `Model.update` value. Other operators, `null` and objects throw.
+`operation(operator, ...operands)` applies `||` (text, array, `tsvector` and `tsquery` concatenation), `+`, `-`, `*` or `/` left to right and wraps the result in parentheses: `operation('||', a, ' ', b)` is `(a || ' ' || b)`. Operands are expressions (`col()`, `fn()`, subqueries, aggregates, another `operation()`) or constants. String and number constants are written into the SQL as escaped literals, never as `$n` and never as attribute names, so the expression stays equal to the one of an expression index (`to_tsvector('english', …)`, `gin_trgm_ops`) and PostgreSQL can use the index; redundant parentheses do not prevent the match. Use it in `attributes`, `where(...)`, `order`, inside `fn()` and `caseWhen`, and as a `Model.update` value. `operation('-', x)` with one operand is the unary minus, `(- x)`, for `ORDER BY` or a negated amount. Other operators, `null` and objects throw. A `vectorDistance()` or `where(a, '<->', b)` used as an operand is wrapped in parentheses, so `operation('+', vectorDistance(...), 0)` adds to the distance and not to the vector.
 
 <<< @/examples/operator-helpers.ts#operation{ts}
+
+Arithmetic over `fn()` calls, columns, aggregates and subqueries nests with exact parentheses, and `timestamp + interval` takes a `cast('1 day', 'interval')`:
+
+<<< @/examples/arrays-arithmetic.ts#arithmetic{ts}
+
+### Array expressions <Ext /> {#array-expressions}
+
+`arrayElement(array, index)` is `(array)[index]` for any array expression, an ordered `arrayAgg` included (`arraySlice` returns an array, this returns one element; an index outside the array gives `NULL`). `arrayOf(...items)` is `ARRAY[a, b, ...]` over columns, `fn()` calls and constants; it can be an argument of `fn()` and of a `function` source (`unnest(ARRAY[…])`). `arrayOfQuery(subquery)` is `ARRAY(SELECT …)`. Constants in `arrayOf` are escaped literals (an untyped `$n` inside `ARRAY[…]` is ambiguous), strings are never attribute names, and the index must be a safe integer.
+
+<<< @/examples/arrays-arithmetic.ts#array-element{ts}
+
+<<< @/examples/arrays-arithmetic.ts#array-constructor{ts}
 
 ### pgvector distance <Ext />
 
@@ -81,6 +93,12 @@ PostgreSQL operators that Sequelize v6 leaves to `literal()` have first-class `O
 
 The v6 `groupedLimit` option of `findAll` returns at most `limit` rows for each of `values` (grouped `on` a column or a `belongsToMany` association), and `tableAs` renames the alias of the main table.
 
+### Group by position <Ext /> {#group-by-position}
+
+`group` takes `{ position: n }` next to attribute names and expressions: `GROUP BY 1` names the n-th item of the select list (1-based, a positive integer). Use it when a select item holds a bound parameter: repeating the expression in `group` binds its values again under new numbers, and PostgreSQL does not match it to the select list. A select alias (`group: ['month']`) works too. Both finders and `sequelize.select` accept it.
+
+<<< @/examples/arrays-arithmetic.ts#group-position{ts}
+
 ## Aggregates and expressions
 
 <<< @/examples/querying.ts#aggregates{ts}
@@ -88,6 +106,12 @@ The v6 `groupedLimit` option of `findAll` returns at most `limit` rows for each 
 `count`, `sum`, `min`, `max` and `aggregate` accept the same `where` as finders; `aggregate` and the helpers convert the result to the type of the attribute (`FLOAT` for `'*'`), `dataType` overrides that, and `plain: false` returns the raw rows with the driver's strings (like v6); `count` also takes `distinct`, `col` and `group`. `increment` and `decrement` work on the model and on instances; on the model they need a `where` (or a scope that has one) and reject with an `AssertionError` otherwise, and `where: {}` changes every row.
 
 Build SQL expressions with `fn`, `col`, `literal`, `cast`, `json` and `where`. Values compared through `where` are bound parameters and identifiers are quoted. String arguments of `fn` are written into the SQL text as escaped literals, as in v6 (see [Security](/security)). `literal` text is inserted unchanged: use it only with trusted SQL.
+
+### Quoted function names <Ext /> {#quoted-function-names}
+
+`fn` names a function as a plain or schema-qualified identifier. Double-quote a part to keep its case, which PostgreSQL needs for a function created as `"checkChannel"`: `fn('"checkChannel"', col('id'))`, `fn('app."checkChannel"', …)`. A quoted part holds only letters, digits and underscores, so the quotes cannot be left.
+
+<<< @/examples/arrays-arithmetic.ts#quoted-function{ts}
 
 ## Scopes
 

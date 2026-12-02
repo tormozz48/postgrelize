@@ -99,8 +99,7 @@ export class QueryCompiler extends ChunkBuilder {
         ? []
         : ['ON ', ...this.wrap(this.expr.exprList(distinctOn)), ' ']),
       ...this.expr.exprList(node.columns),
-      ' FROM ',
-      ...this.from(node.from),
+      ...(node.from === undefined ? [] : [' FROM ', ...this.from(node.from)]),
       ...(node.joins ?? []).flatMap(this.#joinClause),
       ...(node.extraFrom ?? []).flatMap((item) => [', ', ...this.from(item)]),
     ];

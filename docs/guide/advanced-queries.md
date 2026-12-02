@@ -220,6 +220,12 @@ Column names are written as in the database: `'alias.column'` in `attributes`, `
 
 <<< @/examples/source-queries.ts#main-source{ts}
 
+### `SELECT` without `FROM` <Ext /> {#select-without-from}
+
+`from` is optional: `sequelize.select({ attributes: [...] })` is a `SELECT` with no `FROM`, a constant row (`SELECT 1`, `SELECT now()`), and `sequelize.subquery` the same as an expression. It needs `attributes` and cannot be combined with `joins`; an empty `from` object still throws.
+
+<<< @/examples/arrays-arithmetic.ts#no-from{ts}
+
 `joins: { alias: { source, type, on } }` works on `select`, `subquery`, `findAll`, `findOne` and `count`. `type` is `'inner'` (default) or `'left'`; without `on` the join is `ON true`. A `{ lateral: subquery }` source gives `JOIN LATERAL`, and the subquery may reference the outer alias.
 
 <<< @/examples/source-queries.ts#joins{ts}

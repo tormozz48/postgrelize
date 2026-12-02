@@ -18,7 +18,8 @@ export type SelectNode = Readonly<{
   distinct?: boolean;
   distinctOn?: readonly ExprNode[];
   columns: readonly ExprNode[];
-  from: FromItem;
+  /** Absent for a SELECT without FROM (`SELECT 1`). */
+  from?: FromItem;
   joins?: readonly JoinNode[];
   where?: ExprNode;
   groupBy?: readonly ExprNode[];

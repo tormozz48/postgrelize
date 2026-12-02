@@ -15,6 +15,8 @@ export type FnNode = Readonly<{
   withinGroup?: readonly OrderNode[];
 }>;
 export type SliceNode = Readonly<{ kind: 'slice'; expr: ExprNode; from?: number; to?: number }>;
+export type SubscriptNode = Readonly<{ kind: 'subscript'; expr: ExprNode; index: number }>;
+export type ArrayNode = Readonly<{ kind: 'array'; items: readonly ExprNode[] }>;
 export type GroupingNode = Readonly<{
   kind: 'grouping';
   type: 'ROLLUP' | 'CUBE' | 'GROUPING SETS';
@@ -70,6 +72,8 @@ export type ExprNode =
   | CaseNode
   | OverNode
   | SliceNode
+  | SubscriptNode
+  | ArrayNode
   | GroupingNode
   | FilterNode;
 

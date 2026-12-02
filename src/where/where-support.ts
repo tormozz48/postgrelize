@@ -42,6 +42,37 @@ const ast = new SqlAst();
 
 const literals = new SqlLiteral();
 
+/** `group` item naming a select-list item by its 1-based position (`GROUP BY 1`). */
+export type GroupPosition = Readonly<{
+  /** 1-based position of an item of the select list. */
+  position: number;
+}>;
+
+/**
+ * `GROUP BY` ordinal of a `{ position }` item, or `undefined` for any other item.
+ *
+ * @throws Error when the position is not a positive safe integer, or the object has other keys.
+ */
+export const groupPosition = (item: unknown): ExprNode | undefined => {
+  if (
+    typeof item !== 'object' ||
+    item === null ||
+    item instanceof SqlExpression ||
+    Array.isArray(item)
+  ) {
+    return undefined;
+  }
+  const { position } = item as { position?: unknown };
+  if (
+    Reflect.ownKeys(item).length !== 1 ||
+    !Number.isSafeInteger(position) ||
+    (position as number) < 1
+  ) {
+    throw new Error(`Invalid group item: use { position: n } with a positive integer`);
+  }
+  return ast.raw(String(position));
+};
+
 /** A value written into the SQL text as an escaped literal, like v6 `escape()`. */
 export const inlineLiteral = (value: unknown): ExprNode => ast.raw(literals.escape(value));
 

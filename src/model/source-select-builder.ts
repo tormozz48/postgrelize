@@ -1,7 +1,7 @@
 import { SqlExpression } from '../expressions/methods.ts';
 import type { ExprNode, OrderNode, SelectNode } from '../sql/ast.ts';
 import { OrderDirection } from '../sql/order.ts';
-import { columnPath, nestedColumnPath } from '../where/where-support.ts';
+import { columnPath, groupPosition, nestedColumnPath } from '../where/where-support.ts';
 import { WhereCompiler } from '../where/where.ts';
 import type { CteBuilder } from './cte-builder.ts';
 import { JoinClauses } from './join-clauses.ts';
@@ -30,13 +30,11 @@ export class SourceSelectBuilder {
   /**
    * @param options - Query options.
    * @returns SELECT node.
-   * @throws Error without a `from` entry.
+   * @throws Error for an empty `from`, or without `from` when `attributes` is missing or `joins` is given.
    */
   build(options: SourceQueryOptions): SelectNode {
     const [from, ...extraFrom] = this.#sources.build(options.from);
-    if (from === undefined) {
-      throw new Error('from needs at least one source');
-    }
+    SourceSelectBuilder.#check(options, from !== undefined);
     const withClause = this.#cte.withClause(options.with);
     const joins = this.#joins.build(this.#sources.joins(options.joins), this.#where);
     return {
@@ -44,7 +42,7 @@ export class SourceSelectBuilder {
       ...(withClause === undefined ? {} : { with: withClause }),
       ...(options.distinct === true ? { distinct: true } : {}),
       columns: this.#columns(options.attributes),
-      from,
+      ...(from === undefined ? {} : { from }),
       ...(joins.length === 0 ? {} : { joins }),
       ...(extraFrom.length === 0 ? {} : { extraFrom }),
       ...this.#filters(options),
@@ -52,9 +50,18 @@ export class SourceSelectBuilder {
     };
   }
 
+  static #check(options: SourceQueryOptions, hasFrom: boolean): void {
+    if (!hasFrom && options.from !== undefined) {
+      throw new Error('from needs at least one source');
+    }
+    if (!hasFrom && (options.joins !== undefined || options.attributes === undefined)) {
+      throw new Error('Without from, give attributes and no joins');
+    }
+  }
+
   #filters(options: SourceQueryOptions): Partial<SelectNode> {
     const { where, group, having, order } = options;
-    const groupBy = list(group).map((item) => this.#target(item));
+    const groupBy = list(group).map((item) => groupPosition(item) ?? this.#target(item));
     const orderBy = (order instanceof SqlExpression ? [order] : list(order)).map((item) =>
       this.#order(item),
     );

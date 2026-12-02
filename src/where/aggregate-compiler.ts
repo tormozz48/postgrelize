@@ -3,6 +3,7 @@ import type {
   ArraySlice,
   GroupingClause,
 } from '../expressions/aggregate-expressions.ts';
+import type { ArrayElement } from '../expressions/array-expressions.ts';
 import type { ExprNode } from '../sql/ast.ts';
 import { inlineLiteral, type ExprConverter } from './where-support.ts';
 import type { WindowCompiler } from './window-compiler.ts';
@@ -40,6 +41,15 @@ export class AggregateCompiler {
       expr: this.#windows.target(compiler, value.array),
       ...(value.from === undefined ? {} : { from: value.from }),
       ...(value.to === undefined ? {} : { to: value.to }),
+    };
+  }
+
+  /** `(array)[index]`. */
+  element(compiler: ExprConverter, value: ArrayElement): ExprNode {
+    return {
+      kind: 'subscript',
+      expr: this.#windows.target(compiler, value.array),
+      index: value.index,
     };
   }
 
