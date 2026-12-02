@@ -337,6 +337,10 @@ All tags published with provenance, every release.yml job green.
 - The v6 baseline has no open `bug` cause. `test/integration/model/schema.test.js` of the v6 suite fails at a different test from run to run, also on v1.10.3.
 - Several sessions merged and released in parallel on this day (1.14.0 was published by another session); one releasing session at a time avoids tag races.
 
+## Release 1.17.0 (2026-12-02, prepared)
+
+PR #388 (ADR-045) for the ddt migration (NumicaTech/ddt#24010): `operation()` with `*`, `/` and unary `-`, `arrayElement`, `arrayOf`, `arrayOfQuery`, CASE as an `Model.update` value, quoted `fn()` names, `sequelize.select` without `from`, `group: [{ position }]`, parenthesized operator operands. Bench gate on the PR branch: passed (run 46874115387, worst case +4.4%, geometric mean -0.5%). Tag after the release PR is merged and the maintainer's go.
+
 ## Release 1.16.0 (2026-11-30, released)
 
 Tag `v1.16.0` on merge commit `ffc646d` (PR #385), release.yml run 46454000269, all jobs green. Contents: PR #384 (ADR-043, ADR-044) for the ddt migration (NumicaTech/ddt#24010): `percentileCont` / `percentileDisc` / `mode`, `hashtext` advisory lock keys, `as` and subquery values in `Model.update`, `jsonbObjectAgg` / `jsonObjectAgg`, `operation()`, `vectorDistance()`. Verified: `npm view` (`latest` 1.16.0 a few minutes after the publish job), clean install, ESM (176 exports) and CJS (177), provenance attestation, GitHub Release, docs site. Bench gate runs 46451597185 (passed; ungated `where Op.in 5000` +44.8%) and 46452419712 (passed, geometric mean -2.0%, same case -0.7%).

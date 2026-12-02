@@ -2,6 +2,8 @@
 
 ## Current Handoff
 
+**Release 1.17.0 (SDE, 2026-12-02):** SQL expressibility round 2 for ddt (NumicaTech/ddt#24010), PR #388, ADR-045. Open: tag after the release PR merges, then bump the dependency in ddt.
+
 **Release 1.16.0 (SDE, 2026-11-30):** SQL expressibility for ddt (NumicaTech/ddt#24010), PR #384, ADR-043 and ADR-044. Open: bump the dependency in ddt after the publish.
 
 **From:** QA Engineer · **To:** DevOps Engineer / SDE · **Date:** 2026-11-30

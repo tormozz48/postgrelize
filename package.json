@@ -1,6 +1,6 @@
 {
   "name": "postgrelize",
-  "version": "1.16.0",
+  "version": "1.17.0",
   "description": "PostgreSQL ORM for Node.js and TypeScript: drop-in replacement for Sequelize v6 with ON CONFLICT upserts, MERGE, CTEs, COPY and LISTEN/NOTIFY.",
   "keywords": [
     "advisory-lock",
