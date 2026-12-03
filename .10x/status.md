@@ -337,9 +337,9 @@ All tags published with provenance, every release.yml job green.
 - The v6 baseline has no open `bug` cause. `test/integration/model/schema.test.js` of the v6 suite fails at a different test from run to run, also on v1.10.3.
 - Several sessions merged and released in parallel on this day (1.14.0 was published by another session); one releasing session at a time avoids tag races.
 
-## Release 1.17.0 (2026-12-02, prepared)
+## Release 1.17.0 (2026-12-02, released)
 
-PR #388 (ADR-045) for the ddt migration (NumicaTech/ddt#24010): `operation()` with `*`, `/` and unary `-`, `arrayElement`, `arrayOf`, `arrayOfQuery`, CASE as an `Model.update` value, quoted `fn()` names, `sequelize.select` without `from`, `group: [{ position }]`, parenthesized operator operands. Bench gate on the PR branch: passed (run 46874115387, worst case +4.4%, geometric mean -0.5%). Tag after the release PR is merged and the maintainer's go.
+Tag `v1.17.0` on merge commit `afba91e` (PR #389), release.yml run 46918178634, all jobs green (ci gate, npm publish with provenance, GitHub Packages mirror, GitHub Release). Contents: PR #388 (ADR-045) for the ddt migration (NumicaTech/ddt#24010): `operation()` with `*`, `/` and unary `-`, `arrayElement`, `arrayOf`, `arrayOfQuery`, CASE as a `Model.update` value, quoted `fn()` names, `sequelize.select` without `from`, `group: [{ position }]`, parenthesized operator operands. Bench gate on the PR branch: passed (run 46874115387, worst case +4.4%, geometric mean -0.5%). Verified: `npm view postgrelize` shows `1.17.0` (`latest`, visible about 3 minutes after the publish); clean install imports in ESM (179 exports) and CJS (180 keys). Not checked: provenance badge, docs site, mirror page. Open: bump the dependency in ddt.
 
 ## Release 1.16.0 (2026-11-30, released)
 
